@@ -85,6 +85,17 @@ label span{font-weight:400;color:var(--mute)}
 .cmp .win{background:var(--ink);color:#fff}
 .cmp .win span{font-size:12px;color:#c9dccf}
 .cmp .win b{color:var(--lime)}
+.storehd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.storehd b{font-size:18px}
+.maplink{font-size:14px;font-weight:700;color:var(--accent);text-decoration:none}
+.dealp{color:#b3261e;white-space:nowrap}
+.dealtag{font-size:12px;font-weight:800;color:#b3261e;background:#ffe9e6;border-radius:99px;padding:1px 7px;white-space:nowrap}
+.chatlog{display:flex;flex-direction:column;gap:10px}
+.msg{max-width:88%;padding:11px 14px;border-radius:18px;line-height:1.45;font-size:15px}
+.msg.me{align-self:flex-end;background:var(--ink);color:#fff;border-bottom-right-radius:6px}
+.msg.bot{align-self:flex-start;background:var(--accent2);border-bottom-left-radius:6px}
+.msg.err{background:#ffe9e6;color:#b3261e}
+.msg b{font-weight:800}
 .ingl li{padding:7px 0;border-bottom:1px solid var(--line)}
 .ingl li:last-child{border:0}
 .alt{font-size:13px;color:var(--mute);margin:2px 0 0 26px}
@@ -324,8 +335,8 @@ function head(){
   const t=targets();
   return `<header><div class="logo"><span>🧊</span>Fridgy</div><button class="goalchip" onclick="go('ob1')">${t.d?`🎯 ${fmt(t.d.kcal)} kcal a day · dinner ${t.k[0]}–${t.k[1]}`:t.personal?`🎯 ${t.p} g protein · ${t.k[0]}–${t.k[1]} kcal`:"🎯 Set your goal"}</button></header>`;
 }
-function go(s){S.step=s;if(s==="fridge"||s==="results"||s==="spend")S.seen=true;render();scrollTo(0,0)}
-const NAV=[["fridge","🧊","My Fridge"],["results","🍽️","Tonight's picks"],["spend","💶","Spending"],["ob1","🎯","My goals"],["ob2","🥗","Diet & allergies"]];
+function go(s){S.step=s;if(["fridge","results","spend","chat","deals"].includes(s))S.seen=true;render();scrollTo(0,0);if(s==="chat")setTimeout(()=>{const c=$("ci");if(c)c.focus()},50)}
+const NAV=[["fridge","🧊","My Fridge"],["results","🍽️","Tonight's picks"],["chat","💬","Ask Fridgy"],["deals","🏷️","Deals & stores"],["spend","💶","Spending"],["ob1","🎯","My goals"],["ob2","🥗","Diet & allergies"]];
 function renderNav(){
   const on=!!S.seen,n=$("nav");
   $("shell").classList.toggle("on",on);document.body.classList.toggle("hasnav",on);n.hidden=!on;
@@ -377,7 +388,7 @@ function card(x,t){
   return `<div class="card rc" onclick="openR(${x.r.id})"><div class="t"><div class="e">${x.r.e}</div><div><b>${x.r.n}</b><div class="miss" style="margin-top:2px">${x.r.min} min</div></div></div>
   <div class="macros"><span class="pill good">💶 ${eur(homeCost(x.r.id))} vs ${eur(outCost(x.r.id))} ordered</span><span class="pill ${x.pOk?"good":""}">${x.r.p} g protein</span><span class="pill ${x.kOk?"good":"warn"}">${x.r.kcal} kcal</span>${x.fits?'<span class="pill good">✓ Fits your target</span>':""}${x.soon.length?`<span class="pill warn">⏰ Uses up ${esc(x.soon.join(", "))}</span>`:""}</div>
   ${x.swaps.length?`<div class="swap">🔁 ${x.swaps.map(w=>`Use ${esc(w[1])} for ${w[0]}`).join(" · ")}</div>`:""}
-  <div class="miss">${x.miss.length?"Missing: "+x.miss.join(", "):x.swaps.length?"✓ Everything else you have":"✓ You have everything"}</div></div>`;
+  <div class="miss">${x.miss.length?"Missing: "+x.miss.map(m=>{const d=dealFor(m);return d?`${m} <span class="dealtag">🏷️ ${eur(d.p)} at ${d.s}</span>`:m}).join(", "):x.swaps.length?"✓ Everything else you have":"✓ You have everything"}</div></div>`;
 }
 function results(){
   const t=targets(),list=rank(),hidden=R.length-R.filter(allowed).length;
@@ -477,7 +488,96 @@ function spend(){
   <div class="card">${mon.length?mon.map(e=>`<div class="item"><span class="dot" style="background:${e.cat==="out"?"#e8833a":"var(--accent)"}"></span><span class="nm" style="text-transform:none">${esc(e.desc)}<div class="miss" style="margin:0">${e.d.slice(8)}.${e.d.slice(5,7)} · ${e.cat==="out"?"Eating out":"Groceries"}${e.src==="bank"?" · from bank":e.src==="sample"?" · sample":""}</div></span><b style="white-space:nowrap">${eur(e.amt)}</b><button class="x" aria-label="Remove" onclick="rmSpend(${e.i})">✕</button></div>`).join(""):`<div class="empty">Nothing yet. Add a payment or import your bank file.</div>`}</div>`;
   $("cta").innerHTML=`<div class="in"><button class="btn" style="background:#fff;color:var(--ink);border:1.5px solid var(--line)" onclick="go('fridge')">← Back to my fridge</button></div>`;
 }
-const SCREENS={ob1,ob2,fridge,results,spend};
+/* ---------- Deals & stores: SAMPLE weekly offers (no public supermarket API); store finder opens Google Maps ---------- */
+const DEALS=[
+ {s:"Lidl",i:"chicken breast",p:3.99,w:5.49,u:"400 g"},{s:"Lidl",i:"broccoli",p:0.99,w:1.49,u:"500 g"},
+ {s:"Aldi Nord",i:"eggs",p:1.89,w:2.49,u:"10 pack"},{s:"Aldi Nord",i:"pasta",p:0.69,w:0.99,u:"500 g"},
+ {s:"REWE",i:"salmon",p:4.44,w:5.99,u:"250 g"},{s:"REWE",i:"greek yoghurt",p:1.29,w:1.79,u:"500 g"},
+ {s:"Edeka",i:"feta",p:1.39,w:1.99,u:"200 g"},{s:"Edeka",i:"bell pepper",p:1.49,w:2.29,u:"3 pack"},
+ {s:"Penny",i:"tofu",p:1.59,w:2.19,u:"400 g"},{s:"Penny",i:"rice",p:1.19,w:1.69,u:"1 kg"},
+ {s:"Netto",i:"canned tomatoes",p:0.49,w:0.79,u:"400 g"},{s:"Netto",i:"red lentils",p:1.29,w:1.79,u:"500 g"}
+];
+const STORES=["Lidl","Aldi Nord","REWE","Edeka","Penny","Netto","Kaufland"];
+const dealFor=i=>DEALS.filter(d=>d.i===i&&okItem(d.i)).sort((a,b)=>a.p-b.p)[0];
+const mapsURL=q=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q);
+function dealsScreen(){
+  const ok=DEALS.filter(d=>okItem(d.i));
+  const byStore=[...new Set(ok.map(d=>d.s))].map(s=>({s,items:ok.filter(d=>d.s===s)}));
+  const ranked=rank().filter(x=>x.miss.length&&x.miss.every(m=>dealFor(m))).slice(0,3);
+  $("app").innerHTML=`${head()}<h1>Deals &amp; stores</h1><p class="sub">This week's offers on things Fridgy cooks with, and the nearest supermarkets.</p>
+  <div class="tip" style="margin:0 0 14px">Sample offers for the demo. A real version would load each chain's weekly flyer from a deals data provider.</div>
+  ${ranked.length?`<h2>Finish a dinner with a deal</h2>${ranked.map(x=>`<div class="card rc" onclick="openR(${x.r.id})"><div class="t"><div class="e">${x.r.e}</div><div><b>${x.r.n}</b><div class="miss" style="margin-top:2px">${x.miss.map(m=>{const d=dealFor(m);return `${m}: ${eur(d.p)} at ${d.s}`}).join(" · ")}</div></div></div></div>`).join("")}`:""}
+  <h2>On offer this week</h2>
+  ${byStore.map(g=>`<div class="card"><div class="storehd"><b>${g.s}</b><a class="maplink" href="${mapsURL(g.s+" near me")}" target="_blank" rel="noopener">📍 Find nearest</a></div>
+   ${g.items.map(d=>`<div class="item"><span class="nm">${d.i} <span class="miss">· ${d.u}</span></span><s class="miss" style="margin:0">${eur(d.w)}</s><b class="dealp">${eur(d.p)}</b><button class="x" title="Add to fridge" aria-label="Mark ${d.i} as bought" onclick="buyDeal('${d.i}')">${inFridge(d.i)?"✓":"＋"}</button></div>`).join("")}</div>`).join("")}
+  <h2>Supermarkets near you</h2>
+  <div class="card"><div class="chips">${STORES.map(s=>`<a class="chip" style="text-decoration:none" href="${mapsURL(s+" near me")}" target="_blank" rel="noopener">📍 ${s}</a>`).join("")}<a class="chip on" style="text-decoration:none" href="${mapsURL("supermarket near me")}" target="_blank" rel="noopener">📍 All supermarkets</a></div>
+  <div class="miss">Opens Google Maps, which uses your phone's location.</div></div>`;
+  $("cta").innerHTML=`<div class="in"><button class="btn" onclick="go('results')">What can I cook tonight?</button></div>`;
+}
+function buyDeal(i){if(!inFridge(i))S.fridge.push({n:i,soon:false});render()}
+
+/* ---------- Ask Fridgy: a small meal-planning chat, run by Claude through the page ---------- */
+let CHAT=null,chat=[],busy=false;
+const GOALN={save:"save money",lose:"lose some fat",keep:"stay where they are",gain:"build muscle"};
+const DIETN={omni:"eats everything",pesc:"pescatarian",veg:"vegetarian",vegan:"vegan"};
+function ctx(){
+  const t=targets(),soon=S.fridge.filter(f=>f.soon).map(f=>f.n);
+  return `You are Fridgy, a friendly, brief meal-planning helper inside a cooking app for students in Berlin flatshares (WGs) on a tight food budget. They usually have one shelf in a shared fridge, little time, and decide what to eat at the last minute.
+Rules:
+- Plan around what they already have. Suggest only a few cheap extra items, with rough Berlin supermarket prices (Lidl, Aldi, REWE) in €.
+- Simple dinners for one, under 30 minutes. Reuse ingredients across days so nothing goes off. Use "use soon" items first.
+- Never suggest anything containing their allergens or outside their diet.
+- Keep answers short: a few lines or a short list, no long intro. Plain text, "-" for list lines, **bold** for dish names.
+- Calorie and protein numbers are rough estimates for healthy adults, not medical advice. Never encourage extreme dieting or skipping meals.
+About this user:
+- Goal: ${GOALN[S.goal]||"not set"}
+- Diet: ${DIETN[S.diet]}; allergies or intolerances: ${S.alg.length?S.alg.join(", "):"none"}
+- Dinner target: about ${t.k[0]}–${t.k[1]} kcal and ${t.p} g protein${t.d?`; daily goal about ${t.d.kcal} kcal`:""}
+- On their shelf now: ${S.fridge.length?S.fridge.map(f=>f.n).join(", "):"nothing entered yet"}${soon.length?` (use soon: ${soon.join(", ")})`:""}
+- This week's offers (sample data, say so if you use them): ${DEALS.filter(d=>okItem(d.i)).map(d=>`${d.i} ${eur(d.p)} at ${d.s}`).join("; ")}
+- To find a store, tell them to use the 📍 buttons on the Deals & stores screen; you don't know their exact location.
+- Dinners the app knows (name, minutes, kcal, protein, cost at home): ${R.filter(allowed).map(r=>`${r.n} ${r.min}min ${r.kcal}kcal ${r.p}g €${homeCost(r.id).toFixed(2)}`).join("; ")}`;
+}
+function fmtMsg(t){return esc(t).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/^\s*[-•*]\s+/gm,"• ").replace(/\n/g,"<br>")}
+function chatHist(){
+  const out=[];
+  for(let i=0;i<chat.length;i+=2){const u=chat[i],a=chat[i+1];if(!a||a.err||!a.content)continue;out.push({role:"user",content:u.content},{role:"assistant",content:a.content})}
+  return out;
+}
+async function send(txt){
+  const box=$("ci");txt=(txt!=null?txt:(box?box.value:"")).trim();
+  if(!txt||busy||!CHAT)return;
+  const msgs=chatHist();msgs.push({role:"user",content:txt});
+  msgs[0]={role:"user",content:ctx()+"\n\nTheir message:\n"+msgs[0].content};
+  chat.push({role:"user",content:txt},{role:"assistant",content:""});busy=true;render();
+  const last=chat[chat.length-1],paint=()=>{const b=document.querySelector(".msg.bot:last-of-type");if(b)b.innerHTML=fmtMsg(last.content||"…");const l=$("log");if(l)l.scrollIntoView({block:"end"})};
+  paint();
+  try{
+    const r=await CHAT(msgs,{cache:false,modelTier:"quick",onText:({text})=>{last.content=text;paint()}});
+    last.content=r.text||last.content;
+  }catch(e){
+    const c=e&&e.code;last.err=true;
+    last.content=c==="rate_limited"?"I'm getting a lot of questions right now. Try again in a minute.":c==="not_granted"?"Chat isn't allowed in this view.":"Sorry, something went wrong. Try again.";
+  }
+  busy=false;render();const c=$("ci");if(c)c.focus();
+}
+function chatScreen(){
+  const ideas=["Plan my dinners for the next 3 days","What can I cook tonight in 15 minutes?","Cheap shopping list under €15 for this week","Use up my spinach before it goes off"];
+  $("app").innerHTML=`${head()}<h1>Ask Fridgy</h1><p class="sub">Plan meals from what's on your shelf. Fridgy knows your fridge, goal and allergies.</p>
+  ${!CHAT?`<div class="card empty">The chat works when Fridgy is opened in Claude. Your fridge, picks and spending still work here.</div>`:`
+  <div class="card chatcard"><div class="chatlog" id="log">
+   <div class="msg bot">Hi! I can plan the next few dinners around what's on your shelf${S.fridge.length?` (${S.fridge.length} item${S.fridge.length>1?"s":""})`:""}, keep it cheap, and use things up before they go off. What do you need?</div>
+   ${chat.map(m=>`<div class="msg ${m.role==="user"?"me":"bot"}${m.err?" err":""}">${m.role==="user"?esc(m.content):fmtMsg(m.content||"…")}</div>`).join("")}
+  </div>
+  ${chat.length?"":`<div class="chips" style="margin-top:14px">${ideas.map((q,i)=>`<button class="chip" onclick="send(${JSON.stringify(q).replace(/"/g,"&quot;")})">${q}</button>`).join("")}</div>`}
+  </div>
+  ${chat.length?`<div style="text-align:center"><button class="link" onclick="chat=[];render()">Start a new chat</button></div>`:""}`}
+  <p class="note">Answers are suggestions from Claude. Calorie numbers are rough, not medical advice.</p>`;
+  $("cta").innerHTML=CHAT?`<div class="in"><input type="text" id="ci" placeholder="${busy?"Fridgy is typing…":"Ask about meals, swaps, a shopping list…"}" ${busy?"disabled":""} onkeydown="if(event.key==='Enter')send()" style="flex:1"><button class="btn" style="flex:none;padding:13px 20px" ${busy?"disabled":""} onclick="send()">Send</button></div>`:"";
+  const l=$("log");if(l&&chat.length)l.scrollIntoView({block:"end"});
+}
+const SCREENS={ob1,ob2,fridge,results,spend,chat:chatScreen,deals:dealsScreen};
 function render(){SCREENS[S.step]();renderNav();save()}
 
 /* ---------- actions ---------- */
@@ -496,7 +596,8 @@ function openR(id){
     if(x.got.includes(i))return `<li>✅ ${i}${sw}</li>`;
     const w=x.swaps.find(s=>s[0]===i);
     if(w)return `<li>🔁 <b>${esc(w[1])}</b> <span class="miss">instead of ${i}, you have it</span></li>`;
-    return `<li>⬜️ ${i} <span class="need">need</span>${b.length?`<div class="alt">Or use ${b.join(" or ")}</div>`:""}</li>`;
+    const dl=dealFor(i);
+    return `<li>⬜️ ${i} <span class="need">need</span>${dl?` <span class="dealtag">🏷️ ${eur(dl.p)} at ${dl.s} (sample deal)</span>`:""}${b.length?`<div class="alt">Or use ${b.join(" or ")}</div>`:""}</li>`;
   }).join("")}<li class="miss">+ oil, salt, pepper</li></ul>
   ${x.swaps.length?`<p class="note" style="margin-top:6px">Swaps change the macros a little: the numbers above are for the original recipe.</p>`:""}
   <h2>Method</h2><ol>${r.steps.map(s=>`<li>${s}</li>`).join("")}</ol>
@@ -513,7 +614,9 @@ let SAMPLE=null,scan={busy:false,found:null,pick:{},err:""};
     const s=window.claude&&window.claude.use?await window.claude.use("sample"):null;
     if(!s)return;
     const l=await s.limits().catch(()=>null);
-    if(l&&l.images){SAMPLE=s;if(S.step==="fridge")render()}
+    CHAT=s;
+    if(l&&l.images)SAMPLE=s;
+    if(S.step==="fridge"||S.step==="chat")render();
   }catch(e){}
 })();
 function scanCard(){
