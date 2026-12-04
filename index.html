@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fridgy - High-protein dinners from your fridge</title>
+<style>
+:root{--bg:#f4f8f1;--card:#fff;--ink:#1d2b22;--mute:#66786b;--line:#dfe9d9;--accent:#1f7a55;--accent2:#e6f4ea;--lime:#c6f06a;--warn:#9a4a05;--warnbg:#fff3df;--r:16px;
+--font:ui-rounded,"SF Pro Rounded","Nunito","Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.4}
+button,input{font:inherit;color:inherit}
+.wrap{max-width:520px;margin:0 auto;padding:16px 16px 120px}
+header{display:flex;align-items:center;gap:8px;padding:4px 0 16px}
+.logo{font-weight:900;font-size:22px;letter-spacing:-.02em}
+.logo span{background:var(--lime);border-radius:8px;padding:0 6px;margin-right:6px}
+.goalchip{margin-left:auto;font-size:13px;font-weight:700;background:var(--card);border:1.5px solid var(--line);border-radius:99px;padding:7px 12px;cursor:pointer}
+h1{font-size:27px;margin:4px 0 6px;letter-spacing:-.02em;line-height:1.15}
+h2{font-size:17px;margin:20px 0 8px}
+.sub{color:var(--mute);margin:0 0 16px}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:8px 13px;cursor:pointer;font-size:15px}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.opt{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:14px 16px;margin-bottom:8px;cursor:pointer}
+.opt.on{border-color:var(--accent);background:var(--accent2)}
+.opt b{display:block;font-size:17px}.opt small{color:var(--mute);font-size:14px}
+input[type=text],input[type=number]{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff}
+input:focus{outline:3px solid #1f7a5533;border-color:var(--accent)}
+label{display:block;font-weight:700;font-size:15px;margin:18px 0 6px}
+label span{font-weight:400;color:var(--mute)}
+.cta{position:fixed;left:0;right:0;bottom:0;padding:24px 16px 18px;background:linear-gradient(rgba(244,248,241,0),var(--bg) 40%)}
+.cta .in{max-width:520px;margin:0 auto;display:flex;gap:10px;align-items:center}
+.btn{flex:1;border:0;border-radius:99px;padding:15px 20px;background:var(--accent);color:#fff;font-weight:800;font-size:16px;cursor:pointer}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.link{border:0;background:none;color:var(--mute);text-decoration:underline;cursor:pointer;padding:8px 10px;font-size:15px}
+.dots{display:flex;gap:6px;margin-bottom:16px}.dots i{height:6px;flex:1;border-radius:6px;background:var(--line)}.dots i.on{background:var(--accent)}
+.item{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border:0}
+.item .nm{flex:1;text-transform:capitalize}
+.soon{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:4px 10px;font-size:13px;cursor:pointer;color:var(--mute)}
+.soon.on{background:var(--warnbg);border-color:#f0c27a;color:var(--warn);font-weight:700}
+.x{border:0;background:none;cursor:pointer;color:var(--mute);font-size:17px;padding:4px 8px}
+.rc{cursor:pointer;transition:transform .12s}
+.rc:hover{transform:translateY(-2px)}
+.rc .t{display:flex;gap:12px;align-items:center}
+.rc .e{font-size:34px}
+.macros{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.pill{font-size:12px;font-weight:700;border-radius:99px;padding:4px 9px;background:#eef3eb}
+.pill.good{background:var(--accent2);color:var(--accent)}
+.pill.warn{background:var(--warnbg);color:var(--warn)}
+.miss{font-size:13px;color:var(--mute);margin-top:8px}
+.empty{color:var(--mute);text-align:center;padding:20px}
+.mk{position:fixed;inset:0;background:rgba(11,26,18,.45);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.md{background:#fff;border-radius:22px 22px 0 0;padding:20px 20px 28px;max-width:520px;width:100%;max-height:88vh;overflow:auto}
+.md ul{padding-left:0;list-style:none;margin:0}.md li{padding:4px 0}
+.md ol{padding-left:20px;margin:0}.md ol li{padding:4px 0}
+.note{font-size:12px;color:var(--mute);margin-top:16px}
+.search{display:flex;gap:8px;margin-bottom:12px}.search .btn{flex:none;padding:12px 18px}
+.cat{font-size:12px;font-weight:800;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;margin:18px 0 8px}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div class="cta" id="cta"></div>
+<script>
+"use strict";
+/* ---------- ingredients people actually have (tap to add) ---------- */
+const ING={
+ protein:["chicken breast","turkey mince","beef strips","salmon","canned tuna","prawns","tofu","chickpeas","red lentils","kidney beans","black beans"],
+ dairy:["eggs","greek yoghurt","feta","cheese","parmesan"],
+ carbs:["rice","pasta","noodles","potatoes","bread","tortilla wraps"],
+ veg:["spinach","broccoli","tomatoes","onion","bell pepper","cucumber","lettuce","garlic","chili","lemon"],
+ extras:["soy sauce","canned tomatoes"]
+};
+const CATN={protein:"Protein",dairy:"Dairy & eggs",carbs:"Carbs: pasta, rice, bread",veg:"Veg & fruit",extras:"Cupboard"};
+const ALL=Object.values(ING).flat();
+
+/* ---------- recipes: one serving, approx. macros ---------- */
+/* diet: omni | pesc | veg | vegan.  alg: allergens */
+const R=[
+ {id:1,n:"Garlic chicken rice bowl",e:"🍚",min:25,p:48,kcal:560,diet:"omni",alg:["soy","gluten"],ing:["chicken breast","rice","spinach","garlic","soy sauce"],
+  steps:["Cook the rice.","Slice the chicken and fry 6–7 min until cooked through.","Add garlic, then wilt in the spinach.","Splash with soy sauce and serve over rice."]},
+ {id:2,n:"Chicken yoghurt wraps",e:"🌯",min:15,p:45,kcal:520,diet:"omni",alg:["gluten","dairy"],ing:["chicken breast","tortilla wraps","greek yoghurt","cucumber","lettuce","lemon"],
+  steps:["Fry the sliced chicken until cooked.","Mix yoghurt with lemon juice, salt and pepper.","Fill the wraps with lettuce, cucumber, chicken and sauce."]},
+ {id:3,n:"Tuna tomato pasta",e:"🍝",min:20,p:42,kcal:610,diet:"pesc",alg:["fish","gluten"],ing:["pasta","canned tuna","canned tomatoes","onion","garlic"],
+  steps:["Boil the pasta.","Soften onion and garlic, add tomatoes and simmer 10 min.","Stir in the drained tuna, toss with pasta."]},
+ {id:4,n:"Salmon & potato traybake",e:"🐟",min:30,p:38,kcal:620,diet:"pesc",alg:["fish"],ing:["salmon","potatoes","broccoli","lemon"],
+  steps:["Roast chopped potatoes at 210°C for 15 min.","Add broccoli and salmon, roast 12 more min.","Finish with lemon."]},
+ {id:5,n:"Spinach & feta omelette",e:"🍳",min:10,p:30,kcal:450,diet:"veg",alg:["egg","dairy"],ing:["eggs","spinach","feta","tomatoes"],
+  steps:["Wilt the spinach in a pan.","Pour in 3 beaten eggs, cook gently.","Crumble feta and tomato on top, fold."]},
+ {id:6,n:"Red lentil dal",e:"🍛",min:30,p:26,kcal:560,diet:"vegan",alg:[],ing:["red lentils","onion","garlic","canned tomatoes","spinach","rice"],
+  steps:["Soften onion and garlic with any spices you have.","Add lentils, tomatoes and water, simmer 20 min.","Stir in spinach, serve with rice."]},
+ {id:7,n:"Tofu & broccoli noodles",e:"🥢",min:20,p:32,kcal:590,diet:"vegan",alg:["soy","gluten"],ing:["tofu","noodles","broccoli","bell pepper","soy sauce","garlic"],
+  steps:["Press and cube the tofu, fry until golden.","Stir-fry broccoli, pepper and garlic.","Toss with cooked noodles and soy sauce."]},
+ {id:8,n:"Chickpea & feta salad",e:"🥗",min:10,p:24,kcal:520,diet:"veg",alg:["dairy"],ing:["chickpeas","cucumber","tomatoes","feta","onion","lemon"],
+  steps:["Chop cucumber, tomato and onion.","Add drained chickpeas and crumbled feta.","Dress with lemon, oil, salt and pepper."]},
+ {id:9,n:"Turkey chili with rice",e:"🌶️",min:30,p:50,kcal:640,diet:"omni",alg:[],ing:["turkey mince","kidney beans","canned tomatoes","onion","bell pepper","chili","rice"],
+  steps:["Brown the turkey mince.","Add onion, pepper and chili, then tomatoes and beans.","Simmer 15 min, serve with rice."]},
+ {id:10,n:"Garlic prawn pasta",e:"🦐",min:15,p:38,kcal:590,diet:"pesc",alg:["shellfish","gluten"],ing:["prawns","pasta","garlic","chili","spinach","lemon"],
+  steps:["Boil the pasta.","Fry garlic and chili, add prawns for 3 min.","Toss with pasta, spinach and lemon."]},
+ {id:11,n:"Beef & broccoli stir-fry",e:"🥩",min:20,p:45,kcal:680,diet:"omni",alg:["soy","gluten"],ing:["beef strips","broccoli","rice","soy sauce","garlic"],
+  steps:["Cook the rice.","Sear beef strips on high heat, set aside.","Stir-fry broccoli and garlic, return beef, add soy sauce."]},
+ {id:12,n:"Black bean & egg quesadilla",e:"🫓",min:15,p:33,kcal:620,diet:"veg",alg:["gluten","dairy","egg"],ing:["tortilla wraps","black beans","eggs","cheese","bell pepper"],
+  steps:["Scramble the eggs with chopped pepper.","Fill a wrap with beans, eggs and cheese.","Toast both sides until the cheese melts."]},
+ {id:13,n:"Chicken broccoli pasta",e:"🍝",min:25,p:52,kcal:700,diet:"omni",alg:["gluten","dairy"],ing:["chicken breast","pasta","broccoli","garlic","parmesan"],
+  steps:["Boil pasta, add broccoli for the last 3 min.","Fry the chicken with garlic.","Toss everything with parmesan."]},
+ {id:14,n:"Egg fried rice",e:"🍚",min:15,p:22,kcal:520,diet:"veg",alg:["egg","soy","gluten"],ing:["rice","eggs","onion","broccoli","soy sauce"],
+  steps:["Get the pan very hot.","Scramble the eggs, push aside.","Add cold rice, veg and soy sauce, toss 4 min."]}
+];
+
+/* ---------- state, saved in this browser ---------- */
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const S=store.get("fridgy-v2",null)||{step:"ob1",goal:null,weight:"",diet:"omni",alg:[],fridge:[]};
+function save(){store.set("fridgy-v2",S)}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const inFridge=n=>S.fridge.some(f=>f.n===n);
+const same=(i,n)=>i===n||(n.length>2&&(i.includes(n)||n.includes(i)));
+
+/* ---------- personal targets (dinner = ~35% of daily protein) ---------- */
+function targets(){
+  const w=parseFloat(S.weight),okW=w>=30&&w<=300;
+  const f={lose:2.0,keep:1.6,gain:1.8}[S.goal];
+  const p=okW&&f?Math.round(w*f*0.35/5)*5:35;
+  const k={lose:[450,650],keep:[550,800],gain:[700,950]}[S.goal]||[450,800];
+  return {p,k,personal:!!(okW&&S.goal)};
+}
+
+/* ---------- ranking: what you have + what goes off first + fit to target ---------- */
+const DIETOK={omni:["omni","pesc","veg","vegan"],pesc:["pesc","veg","vegan"],veg:["veg","vegan"],vegan:["vegan"]};
+const allowed=r=>DIETOK[S.diet].includes(r.diet)&&!r.alg.some(a=>S.alg.includes(a));
+function rank(){
+  const t=targets();
+  return R.filter(allowed).map(r=>{
+    const got=r.ing.filter(i=>S.fridge.some(f=>same(i,f.n)));
+    const miss=r.ing.filter(i=>!got.includes(i));
+    const soon=got.filter(i=>S.fridge.some(f=>f.soon&&same(i,f.n)));
+    const kOk=r.kcal>=t.k[0]&&r.kcal<=t.k[1], pOk=r.p>=t.p*0.8;
+    const score=(got.length/r.ing.length)*60-miss.length*4+soon.length*12+Math.min(r.p/t.p,1.1)*20+(kOk?8:0)+(r.min<=20?4:0);
+    return {r,got,miss,soon,kOk,pOk,fits:kOk&&pOk,score};
+  }).filter(x=>x.got.length>0).sort((a,b)=>b.score-a.score);
+}
+
+/* ---------- screens ---------- */
+function head(){
+  const t=targets();
+  return `<header><div class="logo"><span>🧊</span>Fridgy</div><button class="goalchip" onclick="go('ob1')">${t.personal?`🎯 ${t.p} g protein · ${t.k[0]}–${t.k[1]} kcal`:"🎯 Set your goal"}</button></header>`;
+}
+function go(s){S.step=s;render();scrollTo(0,0)}
+
+function ob1(){
+  const G=[["lose","Lose some fat","Higher protein, lighter dinners"],["keep","Stay where I am","Balanced dinners"],["gain","Build muscle","More protein, bigger portions"]];
+  $("app").innerHTML=`<header><div class="logo"><span>🧊</span>Fridgy</div></header><div class="dots"><i class="on"></i><i></i></div>
+  <h1>What's your goal?</h1><p class="sub">Fridgy uses this to pick dinners that fit you. Takes 20 seconds.</p>
+  ${G.map(g=>`<button class="opt ${S.goal===g[0]?"on":""}" onclick="S.goal='${g[0]}';render()"><b>${g[1]}</b><small>${g[2]}</small></button>`).join("")}
+  <label for="w">Your weight in kg <span>(optional, sets your protein target)</span></label>
+  <input type="number" id="w" inputmode="decimal" min="30" max="300" placeholder="e.g. 65" value="${esc(S.weight)}" oninput="S.weight=this.value;save()">`;
+  $("cta").innerHTML=`<div class="in"><button class="link" onclick="go('fridge')">Skip</button><button class="btn" onclick="go('ob2')">Next</button></div>`;
+}
+function ob2(){
+  const D=[["omni","I eat everything"],["pesc","Pescatarian"],["veg","Vegetarian"],["vegan","Vegan"]];
+  const A=[["gluten","Gluten"],["dairy","Dairy"],["egg","Eggs"],["fish","Fish"],["shellfish","Shellfish"],["soy","Soy"],["nuts","Nuts"]];
+  $("app").innerHTML=`<header><div class="logo"><span>🧊</span>Fridgy</div></header><div class="dots"><i class="on"></i><i class="on"></i></div>
+  <h1>Anything you don't eat?</h1><p class="sub">We'll never show you recipes with these.</p>
+  <label>How you eat</label><div class="chips">${D.map(d=>`<button class="chip ${S.diet===d[0]?"on":""}" onclick="S.diet='${d[0]}';render()">${d[1]}</button>`).join("")}</div>
+  <label>Allergies or intolerances</label><div class="chips">${A.map(a=>`<button class="chip ${S.alg.includes(a[0])?"on":""}" onclick="togA('${a[0]}')">${a[1]}</button>`).join("")}</div>`;
+  $("cta").innerHTML=`<div class="in"><button class="link" onclick="go('ob1')">Back</button><button class="btn" onclick="go('fridge')">Open my fridge</button></div>`;
+}
+function fridge(){
+  const sel=S.fridge.length?`<div class="card"><b>In your fridge (${S.fridge.length})</b><div class="miss" style="margin:2px 0 6px">Tap ⏰ on anything that needs using up. Those get cooked first.</div>
+   ${S.fridge.map((f,i)=>`<div class="item"><span class="nm">${esc(f.n)}</span><button class="soon ${f.soon?"on":""}" onclick="soon(${i})">⏰ Use soon</button><button class="x" aria-label="Remove ${esc(f.n)}" onclick="rm(${i})">✕</button></div>`).join("")}</div>`:"";
+  $("app").innerHTML=`${head()}<h1>What's in your fridge?</h1><p class="sub">Tap what you have. No weighing, no dates.</p>
+  <div class="search"><input type="text" id="q" list="all" placeholder="Search or type anything…" onkeydown="if(event.key==='Enter')addTyped()"><button class="btn" onclick="addTyped()">Add</button></div>
+  <datalist id="all">${ALL.map(a=>`<option value="${a}">`).join("")}</datalist>
+  ${sel}
+  ${Object.keys(ING).map(c=>`<div class="cat">${CATN[c]}</div><div class="chips">${ING[c].map(n=>`<button class="chip ${inFridge(n)?"on":""}" onclick="tog(${ALL.indexOf(n)})">${n}</button>`).join("")}</div>`).join("")}`;
+  $("cta").innerHTML=`<div class="in"><button class="btn" ${S.fridge.length?"":"disabled"} onclick="go('results')">${S.fridge.length?"What can I cook tonight?":"Tap a few things to start"}</button></div>`;
+}
+function card(x,t){
+  return `<div class="card rc" onclick="openR(${x.r.id})"><div class="t"><div class="e">${x.r.e}</div><div><b>${x.r.n}</b><div class="miss" style="margin-top:2px">${x.r.min} min</div></div></div>
+  <div class="macros"><span class="pill ${x.pOk?"good":""}">${x.r.p} g protein</span><span class="pill ${x.kOk?"good":"warn"}">${x.r.kcal} kcal</span>${x.fits?'<span class="pill good">✓ Fits your target</span>':""}${x.soon.length?`<span class="pill warn">⏰ Uses up ${esc(x.soon.join(", "))}</span>`:""}</div>
+  <div class="miss">${x.miss.length?"Missing: "+x.miss.join(", "):"✓ You have everything"}</div></div>`;
+}
+function results(){
+  const t=targets(),list=rank(),hidden=R.length-R.filter(allowed).length;
+  const now=list.filter(x=>x.miss.length<=1),shop=list.filter(x=>x.miss.length>1).slice(0,5);
+  $("app").innerHTML=`${head()}<h1>Tonight's picks</h1><p class="sub">Ranked by what you already have${S.fridge.some(f=>f.soon)?", what needs using up":""} and your ${t.p} g protein target.</p>
+  ${now.length?`<h2>Cook now</h2>${now.map(x=>card(x,t)).join("")}`:""}
+  ${shop.length?`<h2>With a quick shop</h2>${shop.map(x=>card(x,t)).join("")}`:""}
+  ${!list.length?`<div class="card empty">Nothing matches yet. Add a protein or a carb and try again.</div>`:""}
+  ${hidden?`<p class="note">${hidden} recipe${hidden>1?"s":""} hidden because of your diet or allergies.</p>`:""}`;
+  $("cta").innerHTML=`<div class="in"><button class="btn" style="background:#fff;color:var(--ink);border:1.5px solid var(--line)" onclick="go('fridge')">← Edit my fridge</button></div>`;
+}
+const SCREENS={ob1,ob2,fridge,results};
+function render(){SCREENS[S.step]();save()}
+
+/* ---------- actions ---------- */
+function togA(k){const i=S.alg.indexOf(k);i<0?S.alg.push(k):S.alg.splice(i,1);render()}
+function tog(i){const n=ALL[i],j=S.fridge.findIndex(f=>f.n===n);j<0?S.fridge.push({n,soon:false}):S.fridge.splice(j,1);render()}
+function addTyped(){const v=$("q").value.trim().toLowerCase();if(!v)return;if(!inFridge(v))S.fridge.push({n:v,soon:false});render();$("q").focus()}
+function soon(i){S.fridge[i].soon=!S.fridge[i].soon;render()}
+function rm(i){S.fridge.splice(i,1);render()}
+function openR(id){
+  const x=rank().find(y=>y.r.id===id),r=x.r;
+  const m=document.createElement("div");m.className="mk";m.id="mk";m.onclick=e=>{if(e.target===m)m.remove()};
+  m.innerHTML=`<div class="md" role="dialog" aria-label="${esc(r.n)}"><div style="display:flex;align-items:center"><div style="font-size:40px">${r.e}</div><button class="link" style="margin-left:auto" onclick="document.getElementById('mk').remove()">Close</button></div>
+  <h1>${r.n}</h1><div class="macros"><span class="pill">${r.min} min</span><span class="pill">${r.p} g protein</span><span class="pill">${r.kcal} kcal</span></div>
+  <h2>Ingredients</h2><ul>${r.ing.map(i=>x.got.includes(i)?`<li>✅ ${i}</li>`:`<li>⬜️ ${i} <span class="miss">(need)</span></li>`).join("")}<li class="miss">+ oil, salt, pepper</li></ul>
+  <h2>Method</h2><ol>${r.steps.map(s=>`<li>${s}</li>`).join("")}</ol>
+  <p class="note">Macros are approximate, per serving. A rough guide for healthy adults, not medical or nutrition advice.</p></div>`;
+  document.body.appendChild(m);
+}
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){const m=$("mk");if(m)m.remove()}});
+render();
+</script>
+</body>
+</html>
