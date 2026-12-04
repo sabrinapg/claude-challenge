@@ -1,0 +1,751 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fridgy - High-protein dinners from your fridge</title>
+<style>
+:root{--bg:#f4f8f1;--card:#fff;--ink:#1d2b22;--mute:#66786b;--line:#dfe9d9;--accent:#1f7a55;--accent2:#e6f4ea;--lime:#c6f06a;--warn:#9a4a05;--warnbg:#fff3df;--r:16px;
+--font:ui-rounded,"SF Pro Rounded","Nunito","Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.4}
+button,input{font:inherit;color:inherit}
+.wrap{max-width:560px;margin:0 auto;padding:16px 16px 8px}
+.shell{max-width:1100px;margin:0 auto}
+.col{min-width:0;display:flex;flex-direction:column;min-height:100vh}
+.col .wrap{flex:1;width:100%}
+/* sidebar, kept from the original Fridgy layout */
+nav{background:var(--card);border:1.5px solid var(--line);border-radius:var(--r);padding:12px}
+nav .nlogo{font-size:24px;font-weight:900;padding:4px 10px 12px;letter-spacing:-.02em}
+nav .nlogo span{background:var(--lime);border-radius:8px;padding:0 6px;margin-right:6px}
+.nv{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:11px 12px;border-radius:12px;font-weight:700;cursor:pointer;text-align:left;font-size:15px}
+.nv:hover{background:var(--accent2)} .nv.on{background:var(--ink);color:#fff}
+.nv i{font-style:normal;font-size:18px}
+.nv .ct{margin-left:auto;font-size:11px;font-weight:900;background:var(--lime);color:var(--ink);border-radius:99px;padding:2px 8px}
+body.hasnav header .logo{display:none}
+@media(min-width:860px){
+  .shell.on{display:grid;grid-template-columns:240px minmax(0,1fr);gap:24px;padding:24px}
+  .shell.on nav{position:sticky;top:24px;align-self:start}
+  .shell.on .wrap{margin:0;max-width:600px;padding-top:0}
+  .shell.on .cta .in{margin:0;max-width:568px}
+}
+@media(max-width:859px){
+  .shell.on nav{display:flex;overflow-x:auto;gap:4px;border-radius:0;border-width:0 0 1.5px;padding:8px 10px;position:sticky;top:0;z-index:15}
+  .shell.on nav .nlogo{padding:8px 8px 8px 4px;font-size:20px;white-space:nowrap}
+  .shell.on .nv{width:auto;white-space:nowrap;flex:none}
+}
+header{display:flex;align-items:center;gap:8px;padding:4px 0 16px}
+.logo{font-weight:900;font-size:22px;letter-spacing:-.02em}
+.logo span{background:var(--lime);border-radius:8px;padding:0 6px;margin-right:6px}
+.goalchip{margin-left:auto;font-size:13px;font-weight:700;background:var(--card);border:1.5px solid var(--line);border-radius:99px;padding:7px 12px;cursor:pointer}
+h1{font-size:27px;margin:4px 0 6px;letter-spacing:-.02em;line-height:1.15}
+h2{font-size:17px;margin:20px 0 8px}
+.sub{color:var(--mute);margin:0 0 16px}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:8px 13px;cursor:pointer;font-size:15px}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.opt{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:14px 16px;margin-bottom:8px;cursor:pointer}
+.opt.on{border-color:var(--accent);background:var(--accent2)}
+.opt b{display:block;font-size:17px}.opt small{color:var(--mute);font-size:14px}
+input[type=text],input[type=number]{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff}
+input:focus{outline:3px solid #1f7a5533;border-color:var(--accent)}
+label{display:block;font-weight:700;font-size:15px;margin:18px 0 6px}
+label span{font-weight:400;color:var(--mute)}
+.cta{position:sticky;bottom:0;padding:24px 16px 18px;background:linear-gradient(rgba(244,248,241,0),var(--bg) 40%);z-index:10}
+.cta:empty{display:none}
+.cta .in{max-width:560px;margin:0 auto;display:flex;gap:10px;align-items:center}
+.btn{flex:1;border:0;border-radius:99px;padding:15px 20px;background:var(--accent);color:#fff;font-weight:800;font-size:16px;cursor:pointer}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.link{border:0;background:none;color:var(--mute);text-decoration:underline;cursor:pointer;padding:8px 10px;font-size:15px}
+.dots{display:flex;gap:6px;margin-bottom:16px}.dots i{height:6px;flex:1;border-radius:6px;background:var(--line)}.dots i.on{background:var(--accent)}
+.item{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border:0}
+.item .nm{flex:1;text-transform:capitalize}
+.soon{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:4px 10px;font-size:13px;cursor:pointer;color:var(--mute)}
+.soon.on{background:var(--warnbg);border-color:#f0c27a;color:var(--warn);font-weight:700}
+.x{border:0;background:none;cursor:pointer;color:var(--mute);font-size:17px;padding:4px 8px}
+.rc{cursor:pointer;transition:transform .12s}
+.rc:hover{transform:translateY(-2px)}
+.rc .t{display:flex;gap:12px;align-items:center}
+.rc .e{font-size:34px}
+.macros{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.pill{font-size:12px;font-weight:700;border-radius:99px;padding:4px 9px;background:#eef3eb}
+.pill.good{background:var(--accent2);color:var(--accent)}
+.pill.warn{background:var(--warnbg);color:var(--warn)}
+.miss{font-size:13px;color:var(--mute);margin-top:8px}
+.savebar{display:flex;gap:14px;align-items:center;background:var(--ink);color:#fff;border-radius:var(--r);padding:14px 18px;margin-bottom:16px}
+.savebar .sv{font-size:30px;font-weight:900;color:var(--lime);letter-spacing:-.02em;white-space:nowrap}
+.savebar .miss{color:#c9dccf}
+.toast{position:fixed;bottom:96px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 20px;border-radius:99px;font-weight:800;z-index:40;white-space:nowrap}
+.cmp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:18px}
+.cmp>div{background:#f4f8f1;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.cmp .miss{margin:0;font-size:12px}
+.cmp b{font-size:20px}
+.cmp .win{background:var(--ink);color:#fff}
+.cmp .win span{font-size:12px;color:#c9dccf}
+.cmp .win b{color:var(--lime)}
+.storehd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.storehd b{font-size:18px}
+.maplink{font-size:14px;font-weight:700;color:var(--accent);text-decoration:none}
+.nm .miss{text-transform:none}
+a.chip{color:var(--ink)}
+.mapcard{display:block;position:relative;border-radius:var(--r);overflow:hidden;border:1.5px solid var(--line);margin-top:12px;height:150px;color:var(--ink);text-decoration:none}
+.mapcard svg{position:absolute;inset:0;width:100%;height:100%}
+.mapcta{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;border-radius:99px;padding:10px 18px;box-shadow:0 6px 18px rgba(29,43,34,.18);display:flex;flex-direction:column;align-items:center;white-space:nowrap}
+.mapcta span{font-size:13px;color:var(--mute)}
+.mapcard:hover .mapcta{transform:translate(-50%,-52%)}
+.tip.live{background:var(--accent2);color:var(--accent)}
+.dealp{color:#b3261e;white-space:nowrap}
+.dealtag{font-size:12px;font-weight:800;color:#b3261e;background:#ffe9e6;border-radius:99px;padding:1px 7px;white-space:nowrap}
+.chatlog{display:flex;flex-direction:column;gap:10px}
+.msg{max-width:88%;padding:11px 14px;border-radius:18px;line-height:1.45;font-size:15px}
+.msg.me{align-self:flex-end;background:var(--ink);color:#fff;border-bottom-right-radius:6px}
+.msg.bot{align-self:flex-start;background:var(--accent2);border-bottom-left-radius:6px}
+.msg.err{background:#ffe9e6;color:#b3261e}
+.msg b{font-weight:800}
+.ingl li{padding:7px 0;border-bottom:1px solid var(--line)}
+.ingl li:last-child{border:0}
+.alt{font-size:13px;color:var(--mute);margin:2px 0 0 26px}
+.need{font-size:12px;font-weight:800;background:var(--warnbg);color:var(--warn);border-radius:99px;padding:2px 8px;margin-left:4px}
+.spendtop{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.budl{margin:0;font-size:13px;color:var(--mute);display:flex;align-items:center;gap:6px}
+.budl input{width:90px;padding:8px 10px}
+.meter{display:flex;height:14px;border-radius:9px;background:var(--line);overflow:hidden;margin:16px 0 10px}
+.meter i{display:block;height:100%}
+.split{display:flex;gap:18px;flex-wrap:wrap;font-size:15px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;flex:none}
+.tip{background:var(--warnbg);color:var(--warn);border-radius:12px;padding:10px 12px;font-size:14px;font-weight:700;margin-top:12px}
+.addrow{display:grid;grid-template-columns:1fr 1.2fr 1.6fr auto;gap:8px}
+.addrow select{padding:12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font:inherit}
+.addrow .btn{padding:12px 18px}
+@media(max-width:520px){.addrow{grid-template-columns:1fr 1fr}.goalchip{font-size:12px;padding:6px 10px}}
+.grid2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.grid2 label{margin-top:0}
+.res .resn{font-size:34px;font-weight:900;letter-spacing:-.02em;color:var(--accent)}
+.res .resn span{font-size:16px;font-weight:700;color:var(--mute)}
+.scan{background:linear-gradient(135deg,#eaf7e2,#f3fbe9);border-color:#cfe6c2}
+.scanbtn{display:block;text-align:center;border-radius:99px;padding:14px 20px;background:var(--ink);color:#fff;font-weight:800;cursor:pointer;margin-bottom:8px}
+.row2{display:flex;gap:10px;align-items:center;margin-top:14px}
+.err{background:#ffe9e6;color:#b3261e;border-radius:12px;padding:10px 12px;font-size:14px;font-weight:700;margin-top:10px}
+.spin{display:inline-block;animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+.swap{font-size:13px;color:var(--accent);font-weight:700;margin-top:8px}
+.empty{color:var(--mute);text-align:center;padding:20px}
+.mk{position:fixed;inset:0;background:rgba(11,26,18,.45);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.md{background:#fff;border-radius:22px 22px 0 0;padding:20px 20px 28px;max-width:520px;width:100%;max-height:88vh;overflow:auto}
+.md ul{padding-left:0;list-style:none;margin:0}.md li{padding:4px 0}
+.md ol{padding-left:20px;margin:0}.md ol li{padding:4px 0}
+.note{font-size:12px;color:var(--mute);margin-top:16px}
+.search{display:flex;gap:8px;margin-bottom:12px}.search .btn{flex:none;padding:12px 18px}
+.cat{font-size:12px;font-weight:800;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;margin:18px 0 8px}
+/* clean, white, photo-forward look */
+:root{--bg:#ffffff;--ink:#1f2a24;--mute:#6f7c74;--line:#eceeed;--accent:#18a065;--accent2:#e8f7ef;--r:20px}
+body{background:#fff;font-size:16px}
+.card{border:0;box-shadow:0 2px 14px rgba(20,45,30,.08)}
+nav{border:0;box-shadow:0 2px 14px rgba(20,45,30,.06)}
+h1{font-size:30px;letter-spacing:-.025em}
+.chip{border-color:#e3e7e5}
+.chip.on{background:var(--accent);border-color:var(--accent)}
+.nv.on{background:var(--accent)}
+.btn{box-shadow:0 4px 12px rgba(24,160,101,.25)}
+.btn.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line);box-shadow:none}
+.cta{background:linear-gradient(rgba(255,255,255,0),#fff 40%)}
+.mc{padding:0;overflow:hidden}
+.ph{height:130px;display:flex;align-items:center;justify-content:center;position:relative}
+.ph span{font-size:64px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.12))}
+.ph .tm{position:absolute;left:12px;bottom:10px;font-style:normal;font-size:12px;font-weight:800;background:rgba(255,255,255,.9);border-radius:99px;padding:3px 9px}
+.ph.big{height:170px;margin:-20px -20px 12px;border-radius:22px 22px 0 0}
+.ph.big span{font-size:84px}
+.closex{position:absolute;right:12px;top:12px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.92);font-size:16px;cursor:pointer}
+.rb{padding:14px 16px 16px}
+.rt{display:block;font-size:18px;letter-spacing:-.01em}
+.rb .macros{margin-top:8px}
+.ck{position:fixed;inset:0;background:#fff;z-index:60;display:flex;justify-content:center}
+.ckin{width:100%;max-width:560px;display:flex;flex-direction:column;padding:16px 20px 24px}
+.ckhd{display:flex;align-items:center;gap:10px}
+.ckhd b{flex:1;text-align:center;font-size:15px}
+.ckbar{height:6px;background:var(--line);border-radius:6px;margin:12px 0;overflow:hidden}
+.ckbar i{display:block;height:100%;background:var(--accent);transition:width .25s}
+.ckbody{flex:1;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.cknum{font-size:14px;font-weight:900;color:var(--accent);text-transform:uppercase;letter-spacing:.06em}
+.ckstep{font-size:34px;line-height:1.3;font-weight:800;margin:0;letter-spacing:-.02em}
+.ckemoji{font-size:72px}
+.ckbtns{display:flex;gap:10px}
+@media (prefers-reduced-motion:reduce){.ckbar i{transition:none}}
+</style>
+</head>
+<body>
+<div class="shell" id="shell">
+<nav id="nav" hidden></nav>
+<main class="col"><div class="wrap" id="app"></div><div class="cta" id="cta"></div></main>
+</div>
+<script>
+"use strict";
+/* ---------- ingredients people actually have (tap to add) ---------- */
+const ING={
+ protein:["chicken breast","turkey mince","beef strips","salmon","canned tuna","prawns","tofu","chickpeas","red lentils","kidney beans","black beans"],
+ dairy:["eggs","greek yoghurt","feta","cheese","parmesan"],
+ carbs:["rice","pasta","noodles","potatoes","bread","tortilla wraps"],
+ veg:["spinach","broccoli","tomatoes","onion","bell pepper","cucumber","lettuce","garlic","chili","lemon"],
+ extras:["soy sauce","canned tomatoes"]
+};
+const CATN={protein:"Protein",dairy:"Dairy & eggs",carbs:"Carbs: pasta, rice, bread",veg:"Veg & fruit",extras:"Cupboard"};
+const ALL=Object.values(ING).flat();
+
+/* ---------- recipes: one serving, approx. macros ---------- */
+/* diet: omni | pesc | veg | vegan.  alg: allergens */
+const R=[
+ {id:1,n:"Garlic chicken rice bowl",e:"🍚",min:25,p:48,kcal:560,diet:"omni",alg:["soy","gluten"],ing:["chicken breast","rice","spinach","garlic","soy sauce"],
+  steps:["Cook the rice.","Slice the chicken and fry 6–7 min until cooked through.","Add garlic, then wilt in the spinach.","Splash with soy sauce and serve over rice."]},
+ {id:2,n:"Chicken yoghurt wraps",e:"🌯",min:15,p:45,kcal:520,diet:"omni",alg:["gluten","dairy"],ing:["chicken breast","tortilla wraps","greek yoghurt","cucumber","lettuce","lemon"],
+  steps:["Fry the sliced chicken until cooked.","Mix yoghurt with lemon juice, salt and pepper.","Fill the wraps with lettuce, cucumber, chicken and sauce."]},
+ {id:3,n:"Tuna tomato pasta",e:"🍝",min:20,p:42,kcal:610,diet:"pesc",alg:["fish","gluten"],ing:["pasta","canned tuna","canned tomatoes","onion","garlic"],
+  steps:["Boil the pasta.","Soften onion and garlic, add tomatoes and simmer 10 min.","Stir in the drained tuna, toss with pasta."]},
+ {id:4,n:"Salmon & potato traybake",e:"🐟",min:30,p:38,kcal:620,diet:"pesc",alg:["fish"],ing:["salmon","potatoes","broccoli","lemon"],
+  steps:["Roast chopped potatoes at 210°C for 15 min.","Add broccoli and salmon, roast 12 more min.","Finish with lemon."]},
+ {id:5,n:"Spinach & feta omelette",e:"🍳",min:10,p:30,kcal:450,diet:"veg",alg:["egg","dairy"],ing:["eggs","spinach","feta","tomatoes"],
+  steps:["Wilt the spinach in a pan.","Pour in 3 beaten eggs, cook gently.","Crumble feta and tomato on top, fold."]},
+ {id:6,n:"Red lentil dal",e:"🍛",min:30,p:26,kcal:560,diet:"vegan",alg:[],ing:["red lentils","onion","garlic","canned tomatoes","spinach","rice"],
+  steps:["Soften onion and garlic with any spices you have.","Add lentils, tomatoes and water, simmer 20 min.","Stir in spinach, serve with rice."]},
+ {id:7,n:"Tofu & broccoli noodles",e:"🥢",min:20,p:32,kcal:590,diet:"vegan",alg:["soy","gluten"],ing:["tofu","noodles","broccoli","bell pepper","soy sauce","garlic"],
+  steps:["Press and cube the tofu, fry until golden.","Stir-fry broccoli, pepper and garlic.","Toss with cooked noodles and soy sauce."]},
+ {id:8,n:"Chickpea & feta salad",e:"🥗",min:10,p:24,kcal:520,diet:"veg",alg:["dairy"],ing:["chickpeas","cucumber","tomatoes","feta","onion","lemon"],
+  steps:["Chop cucumber, tomato and onion.","Add drained chickpeas and crumbled feta.","Dress with lemon, oil, salt and pepper."]},
+ {id:9,n:"Turkey chili with rice",e:"🌶️",min:30,p:50,kcal:640,diet:"omni",alg:[],ing:["turkey mince","kidney beans","canned tomatoes","onion","bell pepper","chili","rice"],
+  steps:["Brown the turkey mince.","Add onion, pepper and chili, then tomatoes and beans.","Simmer 15 min, serve with rice."]},
+ {id:10,n:"Garlic prawn pasta",e:"🦐",min:15,p:38,kcal:590,diet:"pesc",alg:["shellfish","gluten"],ing:["prawns","pasta","garlic","chili","spinach","lemon"],
+  steps:["Boil the pasta.","Fry garlic and chili, add prawns for 3 min.","Toss with pasta, spinach and lemon."]},
+ {id:11,n:"Beef & broccoli stir-fry",e:"🥩",min:20,p:45,kcal:680,diet:"omni",alg:["soy","gluten"],ing:["beef strips","broccoli","rice","soy sauce","garlic"],
+  steps:["Cook the rice.","Sear beef strips on high heat, set aside.","Stir-fry broccoli and garlic, return beef, add soy sauce."]},
+ {id:12,n:"Black bean & egg quesadilla",e:"🫓",min:15,p:33,kcal:620,diet:"veg",alg:["gluten","dairy","egg"],ing:["tortilla wraps","black beans","eggs","cheese","bell pepper"],
+  steps:["Scramble the eggs with chopped pepper.","Fill a wrap with beans, eggs and cheese.","Toast both sides until the cheese melts."]},
+ {id:13,n:"Chicken broccoli pasta",e:"🍝",min:25,p:52,kcal:700,diet:"omni",alg:["gluten","dairy"],ing:["chicken breast","pasta","broccoli","garlic","parmesan"],
+  steps:["Boil pasta, add broccoli for the last 3 min.","Fry the chicken with garlic.","Toss everything with parmesan."]},
+ {id:14,n:"Egg fried rice",e:"🍚",min:15,p:22,kcal:520,diet:"veg",alg:["egg","soy","gluten"],ing:["rice","eggs","onion","broccoli","soy sauce"],
+  steps:["Get the pan very hot.","Scramble the eggs, push aside.","Add cold rice, veg and soy sauce, toss 4 min."]}
+];
+
+/* ---------- cost per serving, rough Berlin estimates: [cooking it at home, ordering the same dish] ---------- */
+const COST={1:[2.60,12.90],2:[2.80,9.50],3:[1.70,11.50],4:[4.50,18.90],5:[1.80,9.90],6:[1.20,10.90],7:[2.20,12.50],8:[2.10,10.50],9:[2.50,12.00],10:[3.60,15.90],11:[3.80,14.50],12:[1.90,9.50],13:[2.70,13.50],14:[1.10,8.90]};
+const homeCost=id=>(COST[id]||[2.5,11])[0], outCost=id=>(COST[id]||[2.5,11])[1];
+
+/* ---------- substitutes: what can stand in for what ---------- */
+const SUBS={
+ "chicken breast":["turkey mince","beef strips","tofu","chickpeas"],
+ "turkey mince":["beef strips","chicken breast","red lentils"],
+ "beef strips":["chicken breast","turkey mince","tofu"],
+ "salmon":["canned tuna","prawns","chicken breast"],
+ "canned tuna":["salmon","chickpeas","chicken breast"],
+ "prawns":["chicken breast","salmon","tofu"],
+ "tofu":["chickpeas","eggs","chicken breast"],
+ "eggs":["tofu"],
+ "chickpeas":["kidney beans","black beans"],
+ "kidney beans":["black beans","chickpeas"],
+ "black beans":["kidney beans","chickpeas"],
+ "red lentils":["chickpeas","kidney beans"],
+ "feta":["cheese","parmesan"],
+ "cheese":["feta","parmesan"],
+ "parmesan":["cheese","feta"],
+ "rice":["noodles","potatoes"],
+ "pasta":["noodles","rice"],
+ "noodles":["pasta","rice"],
+ "potatoes":["rice","bread"],
+ "tortilla wraps":["bread"],
+ "bread":["tortilla wraps"],
+ "spinach":["broccoli","lettuce"],
+ "broccoli":["spinach","bell pepper"],
+ "tomatoes":["canned tomatoes","bell pepper"],
+ "canned tomatoes":["tomatoes"],
+ "bell pepper":["tomatoes","broccoli"],
+ "cucumber":["lettuce","bell pepper"],
+ "lettuce":["spinach","cucumber"]
+};
+const MEAT=["chicken breast","turkey mince","beef strips"],SEA=["salmon","canned tuna","prawns"],ANIMAL=["eggs","greek yoghurt","feta","cheese","parmesan"];
+const TAGS={eggs:["egg"],"greek yoghurt":["dairy"],feta:["dairy"],cheese:["dairy"],parmesan:["dairy"],tofu:["soy"],"soy sauce":["soy","gluten"],pasta:["gluten"],noodles:["gluten"],bread:["gluten"],"tortilla wraps":["gluten"],salmon:["fish"],"canned tuna":["fish"],prawns:["shellfish"]};
+/* a swap must fit the user's diet and allergies */
+function okItem(n){
+  if(S.diet!=="omni"&&MEAT.includes(n))return false;
+  if((S.diet==="veg"||S.diet==="vegan")&&SEA.includes(n))return false;
+  if(S.diet==="vegan"&&ANIMAL.includes(n))return false;
+  return !(TAGS[n]||[]).some(a=>S.alg.includes(a));
+}
+const subsFor=i=>(SUBS[i]||[]).filter(okItem);
+/* basic, cheap swaps shown on the recipe: things most students have or can get anywhere */
+const BASIC={
+ "chicken breast":["eggs","any canned beans","tofu"],"turkey mince":["any mince","canned lentils"],"beef strips":["any mince","eggs"],
+ "salmon":["canned tuna","frozen white fish"],"canned tuna":["canned sardines","eggs"],"prawns":["frozen prawns","canned tuna"],
+ "tofu":["eggs","chickpeas"],"eggs":["scrambled tofu"],"chickpeas":["any canned beans"],"kidney beans":["any canned beans"],
+ "black beans":["any canned beans"],"red lentils":["any lentils","canned beans"],"greek yoghurt":["plain yoghurt","quark"],
+ "feta":["any cheese","quark"],"cheese":["any cheese you have"],"parmesan":["any hard cheese","skip it"],
+ "rice":["couscous","noodles"],"pasta":["any pasta shape","noodles"],"noodles":["spaghetti","instant ramen noodles (no sachet)"],
+ "potatoes":["rice","bread"],"bread":["toast","wraps"],"tortilla wraps":["toast","flatbread"],
+ "spinach":["frozen spinach","any greens"],"broccoli":["frozen veg mix","any veg"],"tomatoes":["canned tomatoes","passata"],
+ "canned tomatoes":["passata","fresh tomatoes"],"onion":["any onion","skip it"],"bell pepper":["frozen veg mix","any veg"],
+ "cucumber":["lettuce","skip it"],"lettuce":["any salad leaves","cabbage"],"garlic":["garlic powder","skip it"],
+ "chili":["chili flakes","black pepper"],"lemon":["a splash of vinegar"],"soy sauce":["salt + a pinch of sugar"]
+};
+function okText(t){
+  const meat=/mince|chicken|beef|turkey/.test(t),sea=/tuna|sardine|fish|prawn/.test(t),dairy=/cheese|yoghurt|quark/.test(t),egg=/egg/.test(t);
+  if(S.diet!=="omni"&&meat)return false;
+  if((S.diet==="veg"||S.diet==="vegan")&&sea)return false;
+  if(S.diet==="vegan"&&(dairy||egg))return false;
+  if(S.alg.includes("dairy")&&dairy||S.alg.includes("egg")&&egg||S.alg.includes("fish")&&/tuna|sardine|fish/.test(t)||S.alg.includes("shellfish")&&/prawn/.test(t))return false;
+  if(S.alg.includes("gluten")&&/pasta|noodle|ramen|spaghetti|bread|toast|wrap|couscous|flatbread|soy/.test(t))return false;
+  if(S.alg.includes("soy")&&/tofu|soy/.test(t))return false;
+  return true;
+}
+const basicFor=i=>(BASIC[i]||[]).filter(okText);
+
+/* ---------- state, saved in this browser ---------- */
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const S=store.get("fridgy-v2",null)||{step:"ob1",goal:null,weight:"",diet:"omni",alg:[],fridge:[]};
+S.log=S.log||[];
+/* money saved: each home dinner = the takeaway you didn't buy, minus ~€1 per ingredient you had to buy */
+const take=()=>{const v=parseFloat(S.take);return v>0&&v<100?v:6.5};
+const eur=n=>"€"+n.toFixed(2);
+const ym=()=>{const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)};
+function savedHTML(){
+  const m=S.log.filter(l=>l.ym===ym()),tot=m.reduce((a,l)=>a+l.saved,0);
+  if(S.goal!=="save"&&!m.length)return "";
+  return `<div class="savebar" onclick="go('spend')" style="cursor:pointer"><div class="sv">${eur(tot)}</div><div style="flex:1"><b>saved this month</b><div class="miss" style="margin:0">${m.length?`${m.length} dinner${m.length>1?"s":""} cooked instead of ordering the same dish`:`Cook tonight instead of ordering and watch this grow`}</div></div></div>`;
+}
+function cooked(id){
+  const x=rank().find(y=>y.r.id===id);if(!x)return;
+  S.log.push({id,saved:x.saved,ym:ym(),at:Date.now()});
+  S.fridge.forEach(f=>{if(f.soon&&x.soon.includes(f.n))f.soon=false});
+  const m=$("mk");if(m)m.remove();
+  render();toast(`🎉 Nice! ${eur(x.saved)} saved tonight`);
+}
+function undoCook(){S.log.pop();render()}
+function toast(t){const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
+function save(){store.set("fridgy-v2",S)}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const inFridge=n=>S.fridge.some(f=>f.n===n);
+const same=(i,n)=>i===n||(n.length>2&&(i.includes(n)||n.includes(i)));
+
+/* ---------- personal targets (dinner = ~35% of daily protein) ---------- */
+/* daily calories: Mifflin–St Jeor x activity, gentle goal adjustment, never below resting needs */
+function daily(){
+  const w=+S.weight,h=+S.height,a=+S.age;
+  if(!(w>=30&&w<=300&&h>=120&&h<=230&&a>=18&&a<=100))return null;
+  const s=S.sex==="f"?-161:S.sex==="m"?5:-78;
+  const bmr=10*w+6.25*h-5*a+s;
+  const tdee=bmr*({low:1.375,mid:1.55,high:1.725}[S.act||"low"]);
+  const adj={lose:-400,keep:0,gain:300}[S.goal]||0;
+  return {bmr:Math.round(bmr),tdee:Math.round(tdee),kcal:Math.round(Math.max(tdee+adj,bmr,1200)/10)*10};
+}
+const r10=n=>Math.round(n/10)*10, fmt=n=>n.toLocaleString("en");
+function targets(){
+  const w=parseFloat(S.weight),okW=w>=30&&w<=300,d=daily();
+  const f={lose:2.0,keep:1.6,gain:1.8,save:1.6}[S.goal];
+  const p=okW&&f?Math.round(w*f*0.35/5)*5:35;
+  const k=d?[r10(d.kcal*0.3),r10(d.kcal*0.4)]:({lose:[450,650],keep:[550,800],gain:[700,950],save:[500,800]}[S.goal]||[450,800]);
+  return {p,k,d,personal:!!(okW&&S.goal)||!!d};
+}
+function resHTML(){
+  const d=daily(),t=targets();
+  if(!d)return `<div class="miss">Add weight, height and age to see your daily calories.</div>`;
+  return `<div class="res"><div class="resn">${fmt(d.kcal)} <span>kcal a day</span></div>
+  <div class="miss" style="margin-top:4px">Dinner: about ${t.k[0]}–${t.k[1]} kcal${S.goal&&+S.weight?` and ${t.p} g protein`:""}. You burn about ${fmt(d.tdee)} kcal a day${S.goal==="lose"?", so this is a gentle 400 kcal less":S.goal==="gain"?", so this is 300 kcal more":""}.</div></div>`;
+}
+function upd(k,v){S[k]=v;save();const r=$("res");if(r)r.innerHTML=resHTML()}
+
+/* ---------- ranking: what you have + what goes off first + fit to target ---------- */
+const DIETOK={omni:["omni","pesc","veg","vegan"],pesc:["pesc","veg","vegan"],veg:["veg","vegan"],vegan:["vegan"]};
+const allowed=r=>DIETOK[S.diet].includes(r.diet)&&!r.alg.some(a=>S.alg.includes(a));
+function rank(){
+  const t=targets();
+  return R.filter(allowed).map(r=>{
+    const got=r.ing.filter(i=>S.fridge.some(f=>same(i,f.n)));
+    const swaps=[],miss=[];
+    r.ing.filter(i=>!got.includes(i)).forEach(i=>{
+      const s=subsFor(i).find(c=>S.fridge.some(f=>same(c,f.n)));
+      s?swaps.push([i,s]):miss.push(i);
+    });
+    const isSoon=n=>S.fridge.some(f=>f.soon&&same(n,f.n));
+    const soon=got.filter(isSoon).concat(swaps.map(w=>w[1]).filter(isSoon));
+    const kOk=r.kcal>=t.k[0]&&r.kcal<=t.k[1], pOk=r.p>=t.p*0.8;
+    const save=S.goal==="save",saved=Math.round((outCost(r.id)-homeCost(r.id))*100)/100;
+    const score=((got.length+swaps.length*0.75)/r.ing.length)*60-miss.length*(save?10:4)+soon.length*12+Math.min(r.p/t.p,1.1)*(save?8:20)+(kOk?(save?4:8):0)+(r.min<=20?4:0)+(save?saved*1.5:0);
+    return {r,got,swaps,miss,soon,kOk,pOk,fits:kOk&&pOk,saved,score};
+  }).filter(x=>x.got.length>0).sort((a,b)=>b.score-a.score);
+}
+
+/* ---------- screens ---------- */
+function head(){
+  const t=targets();
+  return `<header><div class="logo"><span>🧊</span>Fridgy</div><button class="goalchip" onclick="go('ob1')">${t.d?`🎯 ${fmt(t.d.kcal)} kcal a day · dinner ${t.k[0]}–${t.k[1]}`:t.personal?`🎯 ${t.p} g protein · ${t.k[0]}–${t.k[1]} kcal`:"🎯 Set your goal"}</button></header>`;
+}
+function go(s){S.step=s;if(["fridge","results","spend","chat","deals"].includes(s))S.seen=true;render();scrollTo(0,0);if(s==="chat")setTimeout(()=>{const c=$("ci");if(c)c.focus()},50)}
+const NAV=[["fridge","🧊","My Fridge"],["results","🍽️","Tonight's picks"],["chat","💬","Ask Fridgy"],["deals","🏷️","Deals & stores"],["spend","💶","Spending"],["ob1","🎯","My goals"],["ob2","🥗","Diet & allergies"]];
+function renderNav(){
+  const on=!!S.seen,n=$("nav");
+  $("shell").classList.toggle("on",on);document.body.classList.toggle("hasnav",on);n.hidden=!on;
+  if(!on)return;
+  n.innerHTML=`<div class="nlogo"><span>🧊</span>Fridgy</div>${NAV.map(([k,i,l])=>`<button class="nv ${S.step===k?"on":""}" onclick="go('${k}')"><i>${i}</i>${l}${k==="fridge"&&S.fridge.length?`<span class="ct">${S.fridge.length}</span>`:""}</button>`).join("")}`;
+  if(innerWidth<860){const a=n.querySelector(".nv.on");if(a)n.scrollLeft=a.offsetLeft-60}
+}
+
+function ob1(){
+  const G=[["save","Save money","Cheap dinners from what you already have"],["lose","Lose some fat","Higher protein, lighter dinners"],["keep","Stay where I am","Balanced dinners"],["gain","Build muscle","More protein, bigger portions"]];
+  $("app").innerHTML=`<header><div class="logo"><span>🧊</span>Fridgy</div></header><div class="dots"><i class="on"></i><i></i></div>
+  <h1>What's your goal?</h1><p class="sub">Fridgy uses this to pick dinners that fit you. Takes 20 seconds.</p>
+  ${G.map(g=>`<button class="opt ${S.goal===g[0]?"on":""}" onclick="S.goal='${g[0]}';render()"><b>${g[1]}</b><small>${g[2]}</small></button>`).join("")}
+  <h2>About you <span style="font-weight:400;color:var(--mute);font-size:15px">(optional, for your calorie goal)</span></h2>
+  <div class="grid2">
+   <div><label for="w">Weight (kg)</label><input type="number" id="w" inputmode="decimal" min="30" max="300" placeholder="e.g. 65" value="${esc(S.weight||"")}" oninput="upd('weight',this.value)"></div>
+   <div><label for="h">Height (cm)</label><input type="number" id="h" inputmode="numeric" min="120" max="230" placeholder="e.g. 168" value="${esc(S.height||"")}" oninput="upd('height',this.value)"></div>
+   <div><label for="a">Age</label><input type="number" id="a" inputmode="numeric" min="18" max="100" placeholder="e.g. 22" value="${esc(S.age||"")}" oninput="upd('age',this.value)"></div>
+  </div>
+  <label>Sex <span>(changes the formula slightly)</span></label>
+  <div class="chips">${[["f","Female"],["m","Male"],["x","Prefer not to say"]].map(o=>`<button class="chip ${S.sex===o[0]?"on":""}" onclick="S.sex='${o[0]}';render()">${o[1]}</button>`).join("")}</div>
+  <label>How active are you?</label>
+  <div class="chips">${[["low","Mostly sitting"],["mid","Active 3–4× a week"],["high","Very active"]].map(o=>`<button class="chip ${(S.act||"low")===o[0]?"on":""}" onclick="S.act='${o[0]}';render()">${o[1]}</button>`).join("")}</div>
+  <div class="card" id="res" style="margin-top:18px">${resHTML()}</div>
+  <p class="note">A rough estimate for healthy adults, not medical advice. If you have a health condition, are pregnant or have a history with dieting, ask a doctor before following calorie goals.</p>`;
+  $("cta").innerHTML=`<div class="in"><button class="link" onclick="go('fridge')">Skip</button><button class="btn" onclick="go('ob2')">Next</button></div>`;
+}
+function ob2(){
+  const D=[["omni","I eat everything"],["pesc","Pescatarian"],["veg","Vegetarian"],["vegan","Vegan"]];
+  const A=[["gluten","Gluten"],["dairy","Dairy"],["egg","Eggs"],["fish","Fish"],["shellfish","Shellfish"],["soy","Soy"],["nuts","Nuts"]];
+  $("app").innerHTML=`<header><div class="logo"><span>🧊</span>Fridgy</div></header><div class="dots"><i class="on"></i><i class="on"></i></div>
+  <h1>Anything you don't eat?</h1><p class="sub">We'll never show you recipes with these.</p>
+  <label>How you eat</label><div class="chips">${D.map(d=>`<button class="chip ${S.diet===d[0]?"on":""}" onclick="S.diet='${d[0]}';render()">${d[1]}</button>`).join("")}</div>
+  <label>Allergies or intolerances</label><div class="chips">${A.map(a=>`<button class="chip ${S.alg.includes(a[0])?"on":""}" onclick="togA('${a[0]}')">${a[1]}</button>`).join("")}</div>`;
+  $("cta").innerHTML=`<div class="in"><button class="link" onclick="go('ob1')">Back</button><button class="btn" onclick="go('fridge')">Open my fridge</button></div>`;
+}
+function fridge(){
+  const sel=S.fridge.length?`<div class="card"><b>In your fridge (${S.fridge.length})</b><div class="miss" style="margin:2px 0 6px">Tap ⏰ on anything that needs using up. Those get cooked first.</div>
+   ${S.fridge.map((f,i)=>`<div class="item"><span class="nm">${esc(f.n)}</span><button class="soon ${f.soon?"on":""}" onclick="soon(${i})">⏰ Use soon</button><button class="x" aria-label="Remove ${esc(f.n)}" onclick="rm(${i})">✕</button></div>`).join("")}</div>`:"";
+  $("app").innerHTML=`${head()}${savedHTML()}<h1>What's in your fridge?</h1><p class="sub">Snap a photo or tap what you have. No weighing, no dates.</p>
+  ${scanCard()}
+  <div class="search"><input type="text" id="q" list="all" placeholder="Search or type anything…" onkeydown="if(event.key==='Enter')addTyped()"><button class="btn" onclick="addTyped()">Add</button></div>
+  <datalist id="all">${ALL.map(a=>`<option value="${a}">`).join("")}</datalist>
+  ${sel}
+  ${Object.keys(ING).map(c=>`<div class="cat">${CATN[c]}</div><div class="chips">${ING[c].map(n=>`<button class="chip ${inFridge(n)?"on":""}" onclick="tog(${ALL.indexOf(n)})">${n}</button>`).join("")}</div>`).join("")}`;
+  $("cta").innerHTML=`<div class="in"><button class="btn" ${S.fridge.length?"":"disabled"} onclick="go('results')">${S.fridge.length?"What can I cook tonight?":"Tap a few things to start"}</button></div>`;
+}
+const TINTS=["#FFE7D6","#E3F4E8","#FFF1C7","#E6EEFF","#FCE4EC","#E8F6F3","#F1EAFF"];
+const tint=id=>`linear-gradient(135deg,${TINTS[(id*3)%TINTS.length]},${TINTS[(id*3+2)%TINTS.length]})`;
+let cook=null;
+function startCook(id){cook={id,i:0};const m=$("mk");if(m)m.remove();drawCook()}
+function endCook(){const o=$("ck");if(o)o.remove();cook=null}
+function drawCook(){
+  let o=$("ck");if(!o){o=document.createElement("div");o.id="ck";o.className="ck";document.body.appendChild(o)}
+  const r=R.find(x=>x.id===cook.id),n=r.steps.length,done=cook.i>=n,sv=outCost(r.id)-homeCost(r.id);
+  o.innerHTML=`<div class="ckin"><div class="ckhd"><button class="link" onclick="endCook()">✕ Close</button><b>${r.n}</b><span class="miss" style="margin:0">${done?"Done":`${cook.i+1} / ${n}`}</span></div>
+  <div class="ckbar"><i style="width:${Math.min(cook.i+(done?0:1),n)/n*100}%"></i></div>
+  ${done?`<div class="ckbody"><div class="ckemoji">🎉</div><h1>Enjoy your dinner!</h1><p class="sub">${r.n}: about ${eur(sv)} cheaper than ordering it.</p></div>
+   <div class="ckbtns"><button class="btn" onclick="endCook();cooked(${r.id})">Log it · ${eur(sv)} saved</button></div>`
+  :`<div class="ckbody"><div class="cknum">Step ${cook.i+1}</div><p class="ckstep">${r.steps[cook.i]}</p>
+   ${cook.i===0?`<div class="miss">You need: ${r.ing.join(", ")}</div>`:""}</div>
+   <div class="ckbtns">${cook.i?`<button class="btn ghost" onclick="cook.i--;drawCook()">Back</button>`:""}<button class="btn" onclick="cook.i++;drawCook()">${cook.i===n-1?"Finish ✓":"Next step →"}</button></div>`}</div>`;
+}
+document.addEventListener("keydown",e=>{if(!cook)return;if(e.key==="ArrowRight"){cook.i=Math.min(cook.i+1,R.find(x=>x.id===cook.id).steps.length);drawCook()}if(e.key==="ArrowLeft"&&cook.i>0){cook.i--;drawCook()}if(e.key==="Escape")endCook()});
+function card(x,t){
+  return `<div class="card rc mc" onclick="openR(${x.r.id})"><div class="ph" style="background:${tint(x.r.id)}"><span>${x.r.e}</span><i class="tm">⏱ ${x.r.min} min</i></div><div class="rb"><b class="rt">${x.r.n}</b>
+  <div class="macros"><span class="pill good">💶 ${eur(homeCost(x.r.id))} vs ${eur(outCost(x.r.id))} ordered</span><span class="pill ${x.pOk?"good":""}">${x.r.p} g protein</span><span class="pill ${x.kOk?"good":"warn"}">${x.r.kcal} kcal</span>${x.fits?'<span class="pill good">✓ Fits your target</span>':""}${x.soon.length?`<span class="pill warn">⏰ Uses up ${esc(x.soon.join(", "))}</span>`:""}</div>
+  ${x.swaps.length?`<div class="swap">🔁 ${x.swaps.map(w=>`Use ${esc(w[1])} for ${w[0]}`).join(" · ")}</div>`:""}
+  <div class="miss">${x.miss.length?"Missing: "+x.miss.map(m=>{const d=dealFor(m);return d?`${m} <span class="dealtag">🏷️ ${eur(d.p)} at ${esc(d.s)}</span>`:m}).join(", "):x.swaps.length?"✓ Everything else you have":"✓ You have everything"}</div></div></div>`;
+}
+function results(){
+  const t=targets(),list=rank(),hidden=R.length-R.filter(allowed).length;
+  const now=list.filter(x=>x.miss.length<=1),shop=list.filter(x=>x.miss.length>1).slice(0,5);
+  $("app").innerHTML=`${head()}${savedHTML()}<h1>Tonight's picks</h1><p class="sub">Ranked by what you already have${S.fridge.some(f=>f.soon)?", what needs using up":""} and your dinner target (${t.k[0]}–${t.k[1]} kcal, ${t.p} g protein).</p>
+  ${now.length?`<h2>Cook now</h2>${now.map(x=>card(x,t)).join("")}`:""}
+  ${shop.length?`<h2>With a quick shop</h2>${shop.map(x=>card(x,t)).join("")}`:""}
+  ${!list.length?`<div class="card empty">Nothing matches yet. Add a protein or a carb and try again.</div>`:""}
+  ${hidden?`<p class="note">${hidden} recipe${hidden>1?"s":""} hidden because of your diet or allergies.</p>`:""}`;
+  $("cta").innerHTML=`<div class="in"><button class="btn" style="background:#fff;color:var(--ink);border:1.5px solid var(--line)" onclick="go('fridge')">← Edit my fridge</button></div>`;
+}
+/* ---------- food spending this month: manual entries + bank CSV import ---------- */
+S.spend=S.spend||[];
+const GROC=/rewe|lidl|aldi|edeka|penny|netto|kaufland|denns|bio ?company|alnatura|norma|\bspar\b|asia ?(markt|shop)|flink|gorillas|picnic|knuspr|supermarkt|lebensmittel/i;
+const OUT=/lieferando|wolt|uber ?eats|deliveroo|mcdonald|burger ?king|kfc|subway|d[öo]ner|kebab|pizza|restaurant|imbiss|caf[eé]|coffee|starbucks|b[äa]ckerei|too ?good ?to ?go|sushi|vapiano|mensa|kantine/i;
+const pad=n=>String(n).padStart(2,"0");
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
+const ymOf=s=>{const [y,m]=s.split("-");return (+y)+"-"+(+m)};
+function catOf(t){return OUT.test(t)?"out":GROC.test(t)?"groc":null}
+function addSpend(e){const k=e.d+"|"+e.amt.toFixed(2)+"|"+e.desc.toLowerCase();if(S.spend.some(x=>x.d+"|"+x.amt.toFixed(2)+"|"+x.desc.toLowerCase()===k))return false;S.spend.push(e);return true}
+function addManual(){
+  const a=parseFloat(String($("sa").value).replace(",",".")),c=$("sc").value,n=$("sn").value.trim();
+  if(!(a>0&&a<1000)){$("sa").focus();return}
+  addSpend({d:today(),amt:a,cat:c,desc:n||(c==="out"?"Eating out":"Groceries"),src:"manual"});render();
+}
+function quick(amt,cat,desc){addSpend({d:today(),amt,cat,desc:desc+" ("+new Date().toLocaleTimeString("en",{hour:"2-digit",minute:"2-digit"})+")",src:"manual"});render()}
+function rmSpend(i){S.spend.splice(i,1);render()}
+/* CSV: finds the date, amount and payee columns in most German bank exports (N26, Sparkasse, DKB, ING…) */
+function parseCSV(txt){
+  const first=txt.split(/\r?\n/).find(l=>l.trim())||"",delim=(first.split(";").length>first.split(",").length)?";":",";
+  const rows=[];let row=[],cur="",q=false;
+  for(let i=0;i<txt.length;i++){const c=txt[i];
+    if(q){if(c==='"'){if(txt[i+1]==='"'){cur+='"';i++}else q=false}else cur+=c}
+    else if(c==='"')q=true;else if(c===delim){row.push(cur);cur=""}
+    else if(c==="\n"||c==="\r"){if(c==="\r"&&txt[i+1]==="\n")i++;row.push(cur);rows.push(row);row=[];cur=""}else cur+=c}
+  if(cur||row.length){row.push(cur);rows.push(row)}
+  return rows.filter(r=>r.some(x=>x.trim()));
+}
+function toDate(s){s=s.trim();let m;
+  if(m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))return m[1]+"-"+pad(m[2])+"-"+pad(m[3]);
+  if(m=s.match(/^(\d{1,2})[.\/](\d{1,2})[.\/](\d{2,4})/))return (m[3].length===2?"20"+m[3]:m[3])+"-"+pad(m[2])+"-"+pad(m[1]);
+  return null}
+function toAmt(s){s=s.replace(/[€\s]|EUR/g,"");if(/,\d{1,2}$/.test(s))s=s.replace(/\./g,"").replace(",",".");else s=s.replace(/,/g,"");const v=parseFloat(s);return isNaN(v)?null:v}
+let imp="";
+async function importCSV(inp){
+  const f=inp.files&&inp.files[0];if(!f)return;
+  try{
+    const rows=parseCSV(await f.text());
+    const hi=rows.findIndex(r=>r.some(c=>/betrag|amount/i.test(c))&&r.some(c=>/datum|date|buchungstag/i.test(c)));
+    if(hi<0){imp="Couldn't find date and amount columns in that file. Is it your bank's CSV export?";render();return}
+    const h=rows[hi].map(c=>c.toLowerCase());
+    const di=h.findIndex(c=>/buchungstag|buchungsdatum|^datum|date/.test(c));
+    const ai=h.findIndex(c=>/betrag|amount/.test(c));
+    const pi=h.map((c,i)=>/empf|payee|partner|zahlungsempf|auftraggeber|beg[üu]nstigt|name|merchant/.test(c)?i:-1).filter(i=>i>=0);
+    const vi=h.map((c,i)=>/verwendung|reference|purpose|beschreibung|description|buchungstext|text/.test(c)?i:-1).filter(i=>i>=0);
+    let added=0,food=0,skipped=0;
+    rows.slice(hi+1).forEach(r=>{
+      const d=toDate(r[di]||""),a=toAmt(r[ai]||"");if(!d||a===null||a>=0)return;
+      const desc=[...pi,...vi].map(i=>r[i]||"").join(" ").replace(/\s+/g," ").trim();
+      const c=catOf(desc);if(!c){skipped++;return}
+      food++;if(addSpend({d,amt:Math.abs(a),cat:c,desc:desc.slice(0,60)||"Card payment",src:"bank"}))added++;
+    });
+    imp=`Found ${food} food purchase${food===1?"":"s"} (${added} new). ${skipped} other payments ignored: rent, transport and so on.`;
+  }catch(e){imp="Couldn't read that file. Try the CSV export from your banking app."}
+  inp.value="";render();
+}
+function sampleBank(){
+  const d=new Date(),y=d.getFullYear(),m=pad(d.getMonth()+1),day=k=>y+"-"+m+"-"+pad(Math.min(k,d.getDate()));
+  [[2,23.40,"groc","REWE Markt Berlin"],[3,6.50,"out","Döner Imbiss Hermannplatz"],[5,14.90,"out","Wolt Berlin"],[6,11.20,"groc","LIDL Berlin"],[8,6.50,"out","Döner Imbiss Hermannplatz"],[9,4.80,"out","Bäckerei Kamps"],[11,18.65,"groc","ALDI Nord"],[12,6.50,"out","Döner Imbiss Hermannplatz"],[13,21.30,"out","Lieferando Pizza"]]
+   .forEach(([k,a,c,n])=>addSpend({d:day(k),amt:a,cat:c,desc:n,src:"sample"}));
+  imp="Added a sample month of bank payments so you can try it.";render();
+}
+function spend(){
+  const cur=ym(),mon=S.spend.map((e,i)=>({...e,i})).filter(e=>ymOf(e.d)===cur).sort((a,b)=>a.d<b.d?1:-1);
+  const g=mon.filter(e=>e.cat==="groc").reduce((a,e)=>a+e.amt,0),o=mon.filter(e=>e.cat==="out").reduce((a,e)=>a+e.amt,0),tot=g+o;
+  const saved=S.log.filter(l=>l.ym===cur).reduce((a,l)=>a+l.saved,0);
+  const bud=parseFloat(S.budget)>0?parseFloat(S.budget):200,pct=Math.min(100,tot/bud*100);
+  const mname=new Date().toLocaleDateString("en",{month:"long"});
+  const sample=mon.some(e=>e.src==="sample");
+  $("app").innerHTML=`${head()}<h1>Food spending in ${mname}</h1><p class="sub">Groceries vs eating out, against your monthly food budget.</p>
+  <div class="card"><div class="spendtop"><div><div class="resn" style="font-size:38px;font-weight:900;letter-spacing:-.02em">${eur(tot)}</div><div class="miss" style="margin:0">of your ${eur(bud)} budget${tot>bud?` · <b style="color:#b3261e">${eur(tot-bud)} over</b>`:` · ${eur(bud-tot)} left`}</div></div>
+   <label class="budl">Budget €<input type="number" id="bud" inputmode="decimal" min="1" value="${esc(S.budget||200)}" onchange="S.budget=this.value;render()"></label></div>
+   <div class="meter" role="img" aria-label="${Math.round(pct)}% of budget used"><i style="width:${tot?g/Math.max(tot,bud)*100:0}%;background:var(--accent)"></i><i style="width:${tot?o/Math.max(tot,bud)*100:0}%;background:#e8833a"></i></div>
+   <div class="split"><div><span class="dot" style="background:var(--accent)"></span>Groceries <b>${eur(g)}</b></div><div><span class="dot" style="background:#e8833a"></span>Eating out <b>${eur(o)}</b></div></div>
+   ${saved?`<div class="miss" style="margin-top:12px">💶 Plus <b style="color:var(--accent)">${eur(saved)}</b> saved by cooking at home instead of ordering.</div>`:""}
+   ${o>g&&o>0?`<div class="tip">Eating out is more than half your food spending. A dinner cooked at home is usually €7–14 cheaper than ordering the same dish.</div>`:""}
+  </div>
+  <h2>Add a payment</h2>
+  <div class="card"><div class="chips" style="margin-bottom:12px"><button class="chip" onclick="quick(${take()},'out','Takeaway')">+ Takeaway ${eur(take())}</button><button class="chip" onclick="quick(6.5,'out','Döner')">+ Döner €6.50</button><button class="chip" onclick="quick(20,'groc','Grocery shop')">+ Groceries €20</button></div>
+   <div class="addrow"><input type="text" id="sa" inputmode="decimal" placeholder="€ amount"><select id="sc"><option value="groc">Groceries</option><option value="out">Eating out</option></select><input type="text" id="sn" placeholder="Where? (optional)"><button class="btn" onclick="addManual()">Add</button></div></div>
+  <h2>Import from your bank</h2>
+  <div class="card"><label class="scanbtn" style="background:var(--accent)"><input type="file" accept=".csv,text/csv" onchange="importCSV(this)" hidden>⬆ Upload bank CSV</label>
+   <div class="miss" style="text-align:center;margin:0">In your banking app (N26, Sparkasse, DKB, ING…), export transactions as CSV. Fridgy picks out supermarkets, delivery and takeaway. The file stays in this browser.</div>
+   <div style="text-align:center"><button class="link" onclick="sampleBank()">No file handy? Try a sample month</button></div>
+   ${imp?`<div class="tip">${esc(imp)}</div>`:""}</div>
+  <h2>This month ${sample?`<span class="miss" style="font-weight:400">(includes sample data)</span>`:""}</h2>
+  <div class="card">${mon.length?mon.map(e=>`<div class="item"><span class="dot" style="background:${e.cat==="out"?"#e8833a":"var(--accent)"}"></span><span class="nm" style="text-transform:none">${esc(e.desc)}<div class="miss" style="margin:0">${e.d.slice(8)}.${e.d.slice(5,7)} · ${e.cat==="out"?"Eating out":"Groceries"}${e.src==="bank"?" · from bank":e.src==="sample"?" · sample":""}</div></span><b style="white-space:nowrap">${eur(e.amt)}</b><button class="x" aria-label="Remove" onclick="rmSpend(${e.i})">✕</button></div>`).join(""):`<div class="empty">Nothing yet. Add a payment or import your bank file.</div>`}</div>`;
+  $("cta").innerHTML=`<div class="in"><button class="btn" style="background:#fff;color:var(--ink);border:1.5px solid var(--line)" onclick="go('fridge')">← Back to my fridge</button></div>`;
+}
+/* ---------- Deals & stores: SAMPLE weekly offers (no public supermarket API); store finder opens Google Maps ---------- */
+let DEALS=[
+ {s:"Lidl",i:"chicken breast",p:3.99,w:5.49,u:"400 g"},{s:"Lidl",i:"broccoli",p:0.99,w:1.49,u:"500 g"},
+ {s:"Aldi Nord",i:"eggs",p:1.89,w:2.49,u:"10 pack"},{s:"Aldi Nord",i:"pasta",p:0.69,w:0.99,u:"500 g"},
+ {s:"REWE",i:"salmon",p:4.44,w:5.99,u:"250 g"},{s:"REWE",i:"greek yoghurt",p:1.29,w:1.79,u:"500 g"},
+ {s:"Edeka",i:"feta",p:1.39,w:1.99,u:"200 g"},{s:"Edeka",i:"bell pepper",p:1.49,w:2.29,u:"3 pack"},
+ {s:"Penny",i:"tofu",p:1.59,w:2.19,u:"400 g"},{s:"Penny",i:"rice",p:1.19,w:1.69,u:"1 kg"},
+ {s:"Netto",i:"canned tomatoes",p:0.49,w:0.79,u:"400 g"},{s:"Netto",i:"red lentils",p:1.29,w:1.79,u:"500 g"}
+];
+let DEALS_LIVE=null; /* set when offers.json loads: real weekly offers from the GitHub Action */
+(async()=>{
+  try{
+    const r=await fetch("offers.json",{cache:"no-store"});if(!r.ok)return;
+    const d=await r.json(),day=today();
+    const ok=(Array.isArray(d.deals)?d.deals:[]).filter(x=>x&&ALL.includes(x.i)&&typeof x.p==="number"&&x.p>0&&(!x.to||String(x.to)>=day))
+      .map(x=>({i:x.i,s:String(x.s||"").slice(0,30),p:x.p,w:typeof x.w==="number"&&x.w>x.p?x.w:null,u:String(x.u||"").slice(0,30),t:String(x.t||"").slice(0,80),to:x.to?String(x.to).slice(0,10):null,url:typeof x.url==="string"&&x.url.startsWith("https://")?x.url:null}));
+    if(ok.length){DEALS=ok;DEALS_LIVE=String(d.updatedAt||"").slice(0,10);render()}
+  }catch(e){}
+})();
+const STORES=["Lidl","Aldi Nord","REWE","Edeka","Penny","Netto","Kaufland"];
+const myStore=s=>!(S.stores&&S.stores.length)||S.stores.includes(s);
+const chainList=()=>[...new Set(DEALS.map(d=>d.s))];
+function togStore(k){const c=chainList()[k];if(!c)return;S.stores=(S.stores||[]).filter(x=>chainList().includes(x));const j=S.stores.indexOf(c);j<0?S.stores.push(c):S.stores.splice(j,1);render()}
+const dealFor=i=>DEALS.filter(d=>d.i===i&&okItem(d.i)&&myStore(d.s)).sort((a,b)=>a.p-b.p)[0];
+const mapsURL=q=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q);
+function dealsScreen(){
+  const ok=DEALS.filter(d=>okItem(d.i)&&myStore(d.s)),chains=chainList(),anySel=chains.some(c=>(S.stores||[]).includes(c));
+  const byStore=[...new Set(ok.map(d=>d.s))].map(s=>({s,items:ok.filter(d=>d.s===s)}));
+  const ranked=rank().filter(x=>x.miss.length&&x.miss.every(m=>dealFor(m))).slice(0,3);
+  $("app").innerHTML=`${head()}<h1>Deals &amp; stores</h1><p class="sub">This week's offers on things Fridgy cooks with, and the nearest supermarkets.</p>
+  ${DEALS_LIVE?`<div class="tip live" style="margin:0 0 14px">Live offers from this week's flyers, updated ${esc(DEALS_LIVE)}. Prices can differ by store and region.</div>`:`<div class="tip" style="margin:0 0 14px">Sample offers for the demo. Live offers load from offers.json once the weekly update runs.</div>`}
+  ${ranked.length?`<h2>Finish a dinner with a deal</h2>${ranked.map(x=>`<div class="card rc" onclick="openR(${x.r.id})"><div class="t"><div class="e">${x.r.e}</div><div><b>${x.r.n}</b><div class="miss" style="margin-top:2px">${x.miss.map(m=>{const d=dealFor(m);return `${m}: ${eur(d.p)} at ${esc(d.s)}`}).join(" · ")}</div></div></div></div>`).join("")}`:""}
+  <h2>My supermarkets</h2>
+  <div class="chips" style="margin-bottom:6px"><button class="chip ${anySel?"":"on"}" onclick="S.stores=[];render()">All</button>${chains.map((c,k)=>`<button class="chip ${(S.stores||[]).includes(c)?"on":""}" onclick="togStore(${k})">${esc(c)}</button>`).join("")}</div>
+  <div class="miss" style="margin:0 0 4px">Pick where you shop. Recipes only show deals from these stores.</div>
+  ${(()=>{const sel=chains.filter(c=>(S.stores||[]).includes(c));const q=sel.length===1?sel[0]+" near me":"supermarket near me";
+   return `<a class="mapcard" href="${esc(mapsURL(q))}" target="_blank" rel="noopener" aria-label="Open a map of ${esc(sel.length===1?sel[0]:"supermarkets")} near you in Google Maps">
+   <svg viewBox="0 0 560 170" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="560" height="170" fill="#e7f1df"/>
+   <path d="M0 52 H560 M0 118 H560 M120 0 V170 M300 0 V170 M440 0 V170" stroke="#fff" stroke-width="14"/>
+   <path d="M0 150 L560 20" stroke="#fff" stroke-width="9"/><rect x="330" y="70" width="90" height="34" rx="6" fill="#cfe6c2"/><rect x="150" y="12" width="120" height="28" rx="6" fill="#d6ebf5"/></svg>
+   <div class="mapcta"><b>📍 Open map</b><span>${sel.length===1?esc(sel[0]):sel.length?esc(sel.join(", ")):"All supermarkets"} near you</span></div></a>
+   ${sel.length>1?`<div class="chips" style="margin:8px 0 0">${sel.map(c=>`<a class="chip" style="text-decoration:none" href="${esc(mapsURL(c+" near me"))}" target="_blank" rel="noopener">📍 ${esc(c)} on the map</a>`).join("")}</div>`:""}
+   <div class="miss" style="margin:6px 0 0">Opens Google Maps with your location. Real stores, live opening hours.</div>`})()}
+  <h2>On offer this week</h2>
+  ${ok.length?"":`<div class="card empty">No offers from these stores this week.</div>`}
+  ${byStore.map(g=>`<div class="card"><div class="storehd"><b>${esc(g.s)}</b><a class="maplink" href="${esc(mapsURL(g.s+" near me"))}" target="_blank" rel="noopener">📍 Find nearest</a></div>
+   ${g.items.map(d=>`<div class="item"><span class="nm">${d.i}${d.u?` <span class="miss">· ${esc(d.u)}</span>`:""}${d.t?`<div class="miss" style="margin:0;text-transform:none">${esc(d.t)}${d.to?` · until ${esc(d.to.slice(8))}.${esc(d.to.slice(5,7))}.`:""}${d.url?` · <a href="${esc(d.url)}" target="_blank" rel="noopener">flyer</a>`:""}</div>`:""}</span>${d.w?`<s class="miss" style="margin:0">${eur(d.w)}</s>`:""}<b class="dealp">${eur(d.p)}</b><button class="x" title="Add to fridge" aria-label="Mark ${d.i} as bought" onclick="buyDeal('${d.i}')">${inFridge(d.i)?"✓":"＋"}</button></div>`).join("")}</div>`).join("")}
+  <h2>Supermarkets near you</h2>
+  <div class="card"><div class="chips">${STORES.map(s=>`<a class="chip" style="text-decoration:none" href="${mapsURL(s+" near me")}" target="_blank" rel="noopener">📍 ${s}</a>`).join("")}<a class="chip on" style="text-decoration:none" href="${mapsURL("supermarket near me")}" target="_blank" rel="noopener">📍 All supermarkets</a></div>
+  <div class="miss">Opens Google Maps, which uses your phone's location.</div></div>`;
+  $("cta").innerHTML=`<div class="in"><button class="btn" onclick="go('results')">What can I cook tonight?</button></div>`;
+}
+function buyDeal(i){if(!inFridge(i))S.fridge.push({n:i,soon:false});render()}
+
+/* ---------- Ask Fridgy: a small meal-planning chat, run by Claude through the page ---------- */
+let CHAT=null,chat=[],busy=false;
+const GOALN={save:"save money",lose:"lose some fat",keep:"stay where they are",gain:"build muscle"};
+const DIETN={omni:"eats everything",pesc:"pescatarian",veg:"vegetarian",vegan:"vegan"};
+function ctx(){
+  const t=targets(),soon=S.fridge.filter(f=>f.soon).map(f=>f.n);
+  return `You are Fridgy, a friendly, brief meal-planning helper inside a cooking app for students in Berlin flatshares (WGs) on a tight food budget. They usually have one shelf in a shared fridge, little time, and decide what to eat at the last minute.
+Rules:
+- Plan around what they already have. Suggest only a few cheap extra items, with rough Berlin supermarket prices (Lidl, Aldi, REWE) in €.
+- Simple dinners for one, under 30 minutes. Reuse ingredients across days so nothing goes off. Use "use soon" items first.
+- Never suggest anything containing their allergens or outside their diet.
+- Keep answers short: a few lines or a short list, no long intro. Plain text, "-" for list lines, **bold** for dish names.
+- Calorie and protein numbers are rough estimates for healthy adults, not medical advice. Never encourage extreme dieting or skipping meals.
+About this user:
+- Goal: ${GOALN[S.goal]||"not set"}
+- Diet: ${DIETN[S.diet]}; allergies or intolerances: ${S.alg.length?S.alg.join(", "):"none"}
+- Dinner target: about ${t.k[0]}–${t.k[1]} kcal and ${t.p} g protein${t.d?`; daily goal about ${t.d.kcal} kcal`:""}
+- On their shelf now: ${S.fridge.length?S.fridge.map(f=>f.n).join(", "):"nothing entered yet"}${soon.length?` (use soon: ${soon.join(", ")})`:""}
+- This week's offers (${DEALS_LIVE?"live from this week's flyers, prices can differ by store":"sample data, say so if you use them"}): ${DEALS.filter(d=>okItem(d.i)&&myStore(d.s)).map(d=>`${d.i} ${eur(d.p)} at ${d.s}`).join("; ")}
+- To find a store, tell them to use the 📍 buttons on the Deals & stores screen; you don't know their exact location.
+- Dinners the app knows (name, minutes, kcal, protein, cost at home): ${R.filter(allowed).map(r=>`${r.n} ${r.min}min ${r.kcal}kcal ${r.p}g €${homeCost(r.id).toFixed(2)}`).join("; ")}`;
+}
+function fmtMsg(t){return esc(t).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/^\s*[-•*]\s+/gm,"• ").replace(/\n/g,"<br>")}
+function chatHist(){
+  const out=[];
+  for(let i=0;i<chat.length;i+=2){const u=chat[i],a=chat[i+1];if(!a||a.err||!a.content)continue;out.push({role:"user",content:u.content},{role:"assistant",content:a.content})}
+  return out;
+}
+async function send(txt){
+  const box=$("ci");txt=(txt!=null?txt:(box?box.value:"")).trim();
+  if(!txt||busy||!CHAT)return;
+  const msgs=chatHist();msgs.push({role:"user",content:txt});
+  msgs[0]={role:"user",content:ctx()+"\n\nTheir message:\n"+msgs[0].content};
+  chat.push({role:"user",content:txt},{role:"assistant",content:""});busy=true;render();
+  const last=chat[chat.length-1],paint=()=>{const b=document.querySelector(".msg.bot:last-of-type");if(b)b.innerHTML=fmtMsg(last.content||"…");const l=$("log");if(l)l.scrollIntoView({block:"end"})};
+  paint();
+  try{
+    const r=await CHAT(msgs,{cache:false,modelTier:"quick",onText:({text})=>{last.content=text;paint()}});
+    last.content=r.text||last.content;
+  }catch(e){
+    const c=e&&e.code;last.err=true;
+    last.content=c==="rate_limited"?"I'm getting a lot of questions right now. Try again in a minute.":c==="not_granted"?"Chat isn't allowed in this view.":"Sorry, something went wrong. Try again.";
+  }
+  busy=false;render();const c=$("ci");if(c)c.focus();
+}
+function chatScreen(){
+  const ideas=["Plan my dinners for the next 3 days","What can I cook tonight in 15 minutes?","Cheap shopping list under €15 for this week","Use up my spinach before it goes off"];
+  $("app").innerHTML=`${head()}<h1>Ask Fridgy</h1><p class="sub">Plan meals from what's on your shelf. Fridgy knows your fridge, goal and allergies.</p>
+  ${!CHAT?`<div class="card empty">The chat works when Fridgy is opened in Claude. Your fridge, picks and spending still work here.</div>`:`
+  <div class="card chatcard"><div class="chatlog" id="log">
+   <div class="msg bot">Hi! I can plan the next few dinners around what's on your shelf${S.fridge.length?` (${S.fridge.length} item${S.fridge.length>1?"s":""})`:""}, keep it cheap, and use things up before they go off. What do you need?</div>
+   ${chat.map(m=>`<div class="msg ${m.role==="user"?"me":"bot"}${m.err?" err":""}">${m.role==="user"?esc(m.content):fmtMsg(m.content||"…")}</div>`).join("")}
+  </div>
+  ${chat.length?"":`<div class="chips" style="margin-top:14px">${ideas.map((q,i)=>`<button class="chip" onclick="send(${JSON.stringify(q).replace(/"/g,"&quot;")})">${q}</button>`).join("")}</div>`}
+  </div>
+  ${chat.length?`<div style="text-align:center"><button class="link" onclick="chat=[];render()">Start a new chat</button></div>`:""}`}
+  <p class="note">Answers are suggestions from Claude. Calorie numbers are rough, not medical advice.</p>`;
+  $("cta").innerHTML=CHAT?`<div class="in"><input type="text" id="ci" placeholder="${busy?"Fridgy is typing…":"Ask about meals, swaps, a shopping list…"}" ${busy?"disabled":""} onkeydown="if(event.key==='Enter')send()" style="flex:1"><button class="btn" style="flex:none;padding:13px 20px" ${busy?"disabled":""} onclick="send()">Send</button></div>`:"";
+  const l=$("log");if(l&&chat.length)l.scrollIntoView({block:"end"});
+}
+const SCREENS={ob1,ob2,fridge,results,spend,chat:chatScreen,deals:dealsScreen};
+function render(){SCREENS[S.step]();renderNav();save()}
+
+/* ---------- actions ---------- */
+function togA(k){const i=S.alg.indexOf(k);i<0?S.alg.push(k):S.alg.splice(i,1);render()}
+function tog(i){const n=ALL[i],j=S.fridge.findIndex(f=>f.n===n);j<0?S.fridge.push({n,soon:false}):S.fridge.splice(j,1);render()}
+function addTyped(){const v=$("q").value.trim().toLowerCase();if(!v)return;if(!inFridge(v))S.fridge.push({n:v,soon:false});render();$("q").focus()}
+function soon(i){S.fridge[i].soon=!S.fridge[i].soon;render()}
+function rm(i){S.fridge.splice(i,1);render()}
+function openR(id){
+  const x=rank().find(y=>y.r.id===id),r=x.r;
+  const m=document.createElement("div");m.className="mk";m.id="mk";m.onclick=e=>{if(e.target===m)m.remove()};
+  m.innerHTML=`<div class="md" role="dialog" aria-label="${esc(r.n)}"><div class="ph big" style="background:${tint(r.id)}"><span>${r.e}</span><button class="closex" aria-label="Close" onclick="document.getElementById('mk').remove()">✕</button></div>
+  <h1>${r.n}</h1><div class="macros"><span class="pill">${r.min} min</span><span class="pill">${r.p} g protein</span><span class="pill">${r.kcal} kcal</span></div>
+  <h2>Ingredients</h2><ul class="ingl">${r.ing.map(i=>{
+    const b=basicFor(i),sw=b.length?`<div class="alt">No ${i}? Use ${b.join(" or ")}</div>`:"";
+    if(x.got.includes(i))return `<li>✅ ${i}${sw}</li>`;
+    const w=x.swaps.find(s=>s[0]===i);
+    if(w)return `<li>🔁 <b>${esc(w[1])}</b> <span class="miss">instead of ${i}, you have it</span></li>`;
+    const dl=dealFor(i);
+    return `<li>⬜️ ${i} <span class="need">need</span>${dl?` <span class="dealtag">🏷️ ${eur(dl.p)} at ${dl.s}${DEALS_LIVE?"":" (sample deal)"}</span>`:""}${b.length?`<div class="alt">Or use ${b.join(" or ")}</div>`:""}</li>`;
+  }).join("")}<li class="miss">+ oil, salt, pepper</li></ul>
+  ${x.swaps.length?`<p class="note" style="margin-top:6px">Swaps change the macros a little: the numbers above are for the original recipe.</p>`:""}
+  <h2>Method</h2><ol>${r.steps.map(s=>`<li>${s}</li>`).join("")}</ol>
+  <div class="cmp"><div><span class="miss">Ordering this dish</span><b>${eur(outCost(r.id))}</b></div><div><span class="miss">Cooking it at home</span><b>${eur(homeCost(r.id))}</b></div><div class="win"><span>You save</span><b>${eur(x.saved)}</b></div></div>
+  <div class="miss" style="text-align:center">Rough Berlin prices for one serving: a typical restaurant or delivery price vs supermarket ingredients.</div>
+  <button class="btn" style="width:100%;margin-top:14px" onclick="startCook(${r.id})">▶ Start cooking · step by step</button>
+  <button class="btn ghost" style="width:100%;margin-top:8px" onclick="cooked(${r.id})">Already cooked it · ${eur(x.saved)} saved</button>
+  <p class="note">Macros are approximate, per serving. A rough guide for healthy adults, not medical or nutrition advice.</p></div>`;
+  document.body.appendChild(m);
+}
+/* ---------- snap your fridge: Claude reads the photo ---------- */
+let SAMPLE=null,scan={busy:false,found:null,pick:{},err:""};
+(async()=>{
+  try{
+    const s=window.claude&&window.claude.use?await window.claude.use("sample"):null;
+    if(!s)return;
+    const l=await s.limits().catch(()=>null);
+    CHAT=s;
+    if(l&&l.images)SAMPLE=s;
+    if(S.step==="fridge"||S.step==="chat")render();
+  }catch(e){}
+})();
+function scanCard(){
+  if(!SAMPLE)return "";
+  if(scan.busy)return `<div class="card scan"><b><span class="spin">⟳</span> Looking at your fridge…</b><div class="miss">This takes a few seconds.</div></div>`;
+  if(scan.found&&scan.found.length){
+    const n=scan.found.filter(f=>scan.pick[f]).length;
+    return `<div class="card scan"><b>Found ${scan.found.length} things</b><div class="miss" style="margin:2px 0 10px">Tap anything that's wrong to untick it.</div>
+    <div class="chips">${scan.found.map((f,i)=>`<button class="chip ${scan.pick[f]?"on":""}" onclick="pickS(${i})">${scan.pick[f]?"✓ ":""}${esc(f)}</button>`).join("")}</div>
+    <div class="row2"><button class="link" onclick="scan.found=null;render()">Cancel</button><button class="btn" ${n?"":"disabled"} onclick="addScan()">Add ${n} to my fridge</button></div></div>`;
+  }
+  return `<div class="card scan"><label class="scanbtn"><input type="file" accept="image/*" capture="environment" onchange="doScan(this)" hidden>📸 Snap your fridge</label>
+  <div class="miss" style="text-align:center;margin:0">Take or upload a photo. Fridgy fills in what it sees.</div>${scan.err?`<div class="err">${esc(scan.err)}</div>`:""}</div>`;
+}
+async function shrink(file){
+  const bmp=await createImageBitmap(file),k=Math.min(1,1280/Math.max(bmp.width,bmp.height));
+  const c=document.createElement("canvas");c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);
+  c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
+  return await new Promise(r=>c.toBlob(r,"image/jpeg",0.85));
+}
+async function doScan(inp){
+  const f=inp.files&&inp.files[0];if(!f||!SAMPLE)return;
+  scan={busy:true,found:null,pick:{},err:""};render();
+  try{
+    const img=await shrink(f);
+    const prompt=`This is a photo of someone's fridge, shelf or groceries. List the food items you can clearly see.
+When an item matches one of these, use exactly this name: ${ALL.join(", ")}.
+For anything else, use a short lowercase everyday name (for example "carrots", "milk").
+Skip drinks and anything you can't identify with confidence. Count each item once.
+Reply with JSON only, in this shape: {"items":["name","name"]}`;
+    const v=await SAMPLE.json(prompt,{images:[img],modelTier:"default"});
+    const raw=(v&&Array.isArray(v.items)?v.items:[]).map(x=>String(x).trim().toLowerCase()).filter(x=>x&&x.length<40);
+    const items=[...new Set(raw.map(x=>ALL.find(a=>a===x)||ALL.find(a=>same(a,x))||x))].slice(0,40);
+    scan={busy:false,found:items,pick:Object.fromEntries(items.map(i=>[i,!inFridge(i)])),err:items.length?"":"Couldn't spot any food. Try a brighter, closer photo."};
+  }catch(e){
+    const c=e&&e.code;
+    scan={busy:false,found:null,pick:{},err:c==="rate_limited"?"Too many scans right now. Try again in a minute.":c==="not_granted"?"Photo reading wasn't allowed, so tap items below instead.":"Couldn't read that photo. Try again, or tap items below."};
+  }
+  render();
+}
+function pickS(i){const f=scan.found[i];scan.pick[f]=!scan.pick[f];render()}
+function addScan(){scan.found.forEach(f=>{if(scan.pick[f]&&!inFridge(f))S.fridge.push({n:f,soon:false})});scan.found=null;render()}
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){const m=$("mk");if(m)m.remove()}});
+render();
+</script>
+</body>
+</html>
