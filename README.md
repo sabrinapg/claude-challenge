@@ -1,61 +1,38 @@
-# Fridgy: run it on a MacBook
+# Fridgy 🧊
 
-Fridgy is one file, `Fridgy.html`. No install, no account, no build step.
+**Dinner from what's already on your shelf.**
 
-## Quickest: just open it
+A prototype app for students in Berlin flatshares (WGs) who have one shelf in a shared fridge and decide what to eat at 9pm. Tap what's on your shelf, see what you can cook tonight, and how much you save compared with ordering the same dish.
 
-1. Download `Fridgy.html`.
-2. Double-click it. It opens in Safari or Chrome.
+**Try it:** https://sabrinapg.github.io/fridgy/
 
-That's it. On a laptop it shows inside an iPhone frame.
+![Fridgy preview](preview.png)
 
-## Better: run it on localhost (2 minutes)
+## What it does
 
-Use this if you want the app to save your data reliably, or want to try it on your phone.
+- **Tonight's picks:** dinners ranked by what you already have, with "use soon" food first
+- **€ saved:** cooking at home vs ordering the same dish, tracked per month
+- **Step-by-step cooking mode**
+- **Simple swaps:** no spinach? Frozen spinach or any greens
+- **Diet, allergies and a daily calorie goal** (Mifflin–St Jeor)
+- **Deals & stores:** pick your supermarkets, open the map
+- **Spending:** groceries vs eating out, with bank CSV import
 
-1. Put `Fridgy.html` in a folder, e.g. `Downloads`.
-2. Open **Terminal** (press `Cmd + Space`, type `Terminal`, press Enter).
-3. Go to the folder and start a small web server. Python comes with macOS:
+## Built with
 
-   ```bash
-   cd ~/Downloads
-   python3 -m http.server 8000
-   ```
+One HTML file: plain HTML, CSS and JavaScript, no frameworks, no build step. Data stays in your browser (localStorage).
 
-   If macOS asks to install developer tools, click **Install** and run the command again.
+Built at the Claude Community Berlin workshop "Make it usable", December 2026, by turning an overloaded AI-generated app into one focused flow.
 
-4. Open **http://localhost:8000/Fridgy.html** in your browser.
-5. To stop the server, go back to Terminal and press `Ctrl + C`.
+## Run it locally
 
-### See it on your iPhone
+```bash
+python3 -m http.server 8000
+```
 
-1. Keep the server running, with the Mac and iPhone on the same Wi-Fi.
-2. Find your Mac's IP: **System Settings → Wi-Fi → Details**, e.g. `192.168.1.23`.
-3. On the iPhone, open Safari and go to `http://192.168.1.23:8000/Fridgy.html`.
-4. Optional: **Share → Add to Home Screen** to open it like an app.
+Then open http://localhost:8000
 
-## Using VS Code instead
+## Honest notes
 
-1. **File → Open Folder…** and pick the folder with `Fridgy.html`.
-2. Install the **Live Server** extension.
-3. Right-click `Fridgy.html` → **Open with Live Server**. It reloads every time you save.
-
-## What works where
-
-| Feature | Opened locally | Opened in Claude |
-|---|---|---|
-| Setup, calorie goal, fridge, tonight's picks | ✅ | ✅ |
-| Recipes, swaps, step-by-step cooking, € saved | ✅ | ✅ |
-| Spending tracker and bank CSV import | ✅ | ✅ |
-| Deals (sample data) and store map links | ✅ | ✅ |
-| 📸 Photo scan of your fridge | ❌ | ✅ |
-| 💬 Ask Fridgy chat | ❌ | ✅ |
-
-The photo scan and chat use Claude, so they only appear when the app is opened in Claude. Elsewhere they hide themselves and everything else keeps working.
-
-## Good to know
-
-- **Your data stays in your browser.** Nothing is uploaded. Each browser and address keeps its own copy.
-- **Start fresh:** in the browser, open the developer console (`Cmd + Option + J` in Chrome) and run `localStorage.removeItem("fridgy-v2")`, then reload.
-- **Deals are sample data.** Prices and restaurant comparisons are rough estimates.
-- **Port 8000 busy?** Use another number, e.g. `python3 -m http.server 8080`, and change the address to match.
+- Supermarket deals, prices and restaurant comparisons are sample estimates.
+- The photo scan and chat features only work when the app is opened inside Claude, so they are hidden on this website.
